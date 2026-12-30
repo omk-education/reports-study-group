@@ -97,7 +97,7 @@ hr{border:none;border-top:1px solid var(--line);margin:16px 0}
 #print{display:none}
 @media(max-width:1230px){:root{--side:195px;--name:218px}main{padding:20px 18px}header{padding:12px 18px}.stat{gap:8px;padding:12px}.stats{gap:8px}.docs{grid-template-columns:222px minmax(0,1fr)}aside{padding-inline:7px}.brand{font-size:18px}}
 @media(max-width:1050px){:root{--side:0px}aside{width:218px;display:none}aside.show{display:flex}[data-act="menu"]{display:flex}.shade{position:fixed;inset:0;background:#0a1c3666;z-index:9}.stat b{font-size:20px}}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat i{height:31px;width:31px}.stat{padding:9px}.stat span{font-size:11px}.stat b{font-size:18px}.docs{display:block}.subject{grid-template-columns:23px 1fr 100px}.subject input{grid-column:2/4}.subject select:first-of-type{grid-column:2}.subject .actions{grid-column:2/4}.hide-sm{display:none}main,header{padding:12px}.pad{padding:14px}.title{margin-bottom:12px}h1{font-size:22px}.tabs{gap:14px}.tools{padding:10px}.find input{width:150px}:root{--name:159px}.grid td.name{font-size:12px;padding-left:6px}.row,.actions{gap:6px}button{padding:7px 9px;font-size:13px}.scroll{max-height:60vh}}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat i{height:31px;width:31px}.stat{padding:9px}.stat span{font-size:11px}.stat b{font-size:18px}.docs{display:block}.subject{grid-template-columns:23px 1fr 100px}.subject input{grid-column:2/4}.subject select:first-of-type{grid-column:2}.subject .actions{grid-column:2/4}.hide-sm{display:none}header .actions button[data-act="save"]{font-size:0;gap:0}header .actions button[data-act="save"]::after{content:"Сохранить";font-size:13px;margin-left:6px}header .actions button{padding-inline:6px}main,header{padding:12px}.pad{padding:14px}.title{margin-bottom:12px}h1{font-size:22px}.tabs{gap:14px}.tools{padding:10px}.find input{width:150px}:root{--name:159px}.grid td.name{font-size:12px;padding-left:6px}.row,.actions{gap:6px}button{padding:7px 9px;font-size:13px}.scroll{max-height:60vh}}
 @media print{body{background:white;margin:0}#shell,aside,dialog,#toast,#preview,.shade{display:none!important}#print{display:block}.page{box-shadow:none;margin:0;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page:last-child{break-after:auto}}
 </style>
 <style id="pageStyle"></style></head>
@@ -162,6 +162,8 @@ function example(){
   s.hours.base=[i*2,2*(i%3),0,i%4*4].map(String);s.effort=i%4>1?'4':'5';s.behavior='прим.';return s});
  return d;
 }
+// В автономную поставку можно включить справочники без студентов.
+const starterPlans=[];
 const storageKey='study.group.offline.v1';
 function validate(d){
  if(d?.format!=='reports-study-group'||d.version!==1||!Array.isArray(d.students)||!Array.isArray(d.subjects)||!d.meta)throw Error('Это не проект «Ведомости» версии 1.');
@@ -716,7 +718,9 @@ function summarySheets(){
  const m=P.meta,cs=courseList(),two=m.pages==='2',all=ordered(),included=counted(),tot=stats(),len=cs.length,normal=all.filter(s=>!s.individual).length;
  const cols=[['','№\nп/п'],['','Ф.И.О.'],...cs.map(c=>[c.type,c.name]),['b','поведение'],['e','прилежание'],...['по болезни','по заявлению','другая причина','неуважительная причина','итого'].map(x=>['hours',x]),...marks.slice(0,5).map(x=>['count',x])];
  const raw=[10,58,...cs.map(()=>8.7),10.5,6.6,6.6,6.6,6.6,6.6,7.5,6.5,6.5,6.5,6.5,6.5];
- const split=two?Math.min(2+len,Math.max(2,Math.round((sum(raw)/2-68)/8.7)+2)):cols.length;
+ const middle=Math.min(2+len,Math.max(2,Math.round((sum(raw)/2-68)/8.7)+2));
+ const semEnd=2+courseList('sem').length;
+ const split=two?(semEnd>2&&Math.abs(semEnd-middle)<=3?semEnd:middle):cols.length;
  const longest=Math.max(26,...cs.map(c=>c.name.length));
  const height=two?275:188, extra=all.length>normal?1:0;
  const rh=Math.min(two?6.6:5.1,(height- (two?65:48))/(all.length+extra+15));
@@ -1035,11 +1039,23 @@ async function run(action){
  case 'reset':filter='all';query='';render();break;
  case 'view':view=k;render();break;
  case 'new':{
-  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div><p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>',()=>{
+  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div>'+(starterPlans.length?'<hr><label class="field">Готовый учебный план<select id="starter">'+opt(['Чистый проект',...starterPlans.map(t=>t.group+' · '+t.year+' · '+(t.term==='2'?'II':'I')+' семестр')],0)+'</select></label>':'')+'<p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>',()=>{
    const d=blank();if(el('reuse').checked){d.subjects=structuredClone(P.subjects);for(let key of ['year','specialty','college','director','department','teacher','head','genitive','leader','course','pages','include',...range(6).map(i=>'rate'+i)])d.meta[key]=P.meta[key]}
+   if(+el('starter')?.value>0){
+    const src=starterPlans[+el('starter').value-1];
+    d.subjects=src.subjects.map(c=>subject(c.name,c.type,c.plan));
+    d.meta.specialty=src.specialty;d.meta.course=src.course;d.meta.year=src.year;
+   }
    if(el('same').checked)d.students=ordered().map(x=>person(x.name,x.individual));
    d.meta.group=el('newName').value.trim();d.meta.course=d.meta.group.match(/^\d+/)?.[0]||d.meta.course;d.meta.term=el('newTerm').value;closeModal();replaceProject(d,'settings');
-  },'Создать');el('newName').focus();break}
+  },'Создать');
+  if(el('starter'))el('starter').onchange=()=>{
+   let item=starterPlans[+el('starter').value-1];
+   el('reuse').disabled=!!item;
+   if(item){el('reuse').checked=false;el('newName').value=item.group;el('newTerm').value=item.term}
+   else{el('newName').value='';el('newTerm').value=blank().meta.term}
+  };
+  el('newName').focus();break}
  case 'demo':ask('Учебный пример','Заменить текущий проект вымышленными данными?',()=>replaceProject(example()),'Открыть');break;
  case 'save':download(new Blob([JSON.stringify(P,null,2)],{type:'application/json'}),'Проект '+suffix()+'.json');dirty=false;updateState();notify('Проект выгружен в JSON');break;
  case 'open':fileSelect('.json',async f=>{

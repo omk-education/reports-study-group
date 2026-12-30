@@ -1,0 +1,9 @@
+.paper.summary td:not(.plain):not(.line){font-family:Arial,sans-serif;line-height:1.04}
+.paper.grades td,.paper.grant td{padding:0 .55mm;line-height:1.12;border-width:.17mm}
+.paper td.top{vertical-align:top;padding-top:.45mm}.paper .payBox{display:flex;flex-direction:column;justify-content:space-between;align-items:center;overflow-wrap:anywhere;line-height:1.12}.payBox b{font-size:11pt}
+.paper.grant td.l,.paper.grades td.l{padding-left:1.4mm}.paper.grant td,.paper.grades td{hyphens:auto}
+.forDept summary{cursor:pointer;color:var(--blue);font-weight:600}.forDept h3{margin:20px 0 0;font-size:15px}
+.dept h3{font-size:15px;margin-block:0 6px}.dept p{margin:8px 0 13px}.dept section{padding:14px 0}.dept section+section{border-top:1px solid var(--line)}.dept code{white-space:normal}.dept .actions{flex-wrap:wrap}
+table.review{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0 12px}.review td,.review th{padding:7px 5px;text-align:right;border-bottom:1px solid var(--line);font-size:13px}.review td:first-child,.review th:first-child{text-align:left;overflow-wrap:anywhere}.review th{color:#516683;font-size:12px}
+.dept .row{align-items:flex-start}.dept input[type=checkbox]{flex-shrink:0;margin-top:3px}
+@media print{body{background:white;margin:0}#shell,aside,dialog,#toast,#preview,.shade{display:none!important}#print{display:block}.page{box-shadow:none;margin:0;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page:last-child{break-after:auto}}

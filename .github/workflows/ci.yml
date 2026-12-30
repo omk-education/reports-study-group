@@ -1,4 +1,4 @@
-name: Проверка приложения
+name: Сборка и проверка приложения
 on:
   push:
   pull_request:
@@ -14,11 +14,16 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - name: Собрать автономный HTML
+        run: python scripts/build.py
+      - name: Проверить воспроизводимость и состав сборки
+        run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: python -m pip install playwright==1.56.0 openpyxl==3.1.5 python-docx==1.1.2 pypdf==5.4.0
       - run: python -m playwright install --with-deps chromium
-      - run: python tests/smoke.py
+      - name: Проверить собранный HTML без сети и сформировать отчёты
+        run: python tests/smoke.py
       - uses: actions/upload-artifact@v6
         with:
           name: reports-study-group
-          path: reports-study-group.html
+          path: dist/reports-study-group.html
           if-no-files-found: error

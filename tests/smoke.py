@@ -18,7 +18,7 @@ def test(app, work):
     app.on('pageerror', lambda error: errors.append(str(error)))
     app.on('request', lambda r: network.append(r.url) if r.url.startswith(('http:', 'https:')) else None)
     app.set_default_timeout(6000)
-    app.goto(Path('reports-study-group.html').resolve().as_uri())
+    app.goto(Path('dist/reports-study-group.html').resolve().as_uri())
     app.context.set_offline(True)
     js = app.evaluate
 

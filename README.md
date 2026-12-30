@@ -2,7 +2,15 @@
 
 [![CI](https://github.com/omk-education/reports-study-group/actions/workflows/ci.yml/badge.svg)](https://github.com/omk-education/reports-study-group/actions/workflows/ci.yml)
 
-Автономное приложение классного руководителя. Единственный рабочий файл — [reports-study-group.html](reports-study-group.html). Откройте его страницу в GitHub, выберите **Download raw file** и откройте скачанный HTML в современном Chrome или Edge. Сервер, сборка, макросы и интернет для работы не нужны.
+Автономное приложение классного руководителя. Для работы нужен один файл **reports-study-group.html**. Его можно открыть в современном Chrome или Edge без сервера, установки, макросов и интернета.
+
+## Как получить приложение
+
+1. Откройте [GitHub Actions](https://github.com/omk-education/reports-study-group/actions/workflows/ci.yml) и выберите последний успешный запуск ветки `main`.
+2. В разделе **Artifacts** скачайте **reports-study-group** и распакуйте ZIP. Для получения артефакта на GitHub может потребоваться вход.
+3. Откройте **reports-study-group.html**. Шаблон `src/index.html` используется во время сборки.
+
+Если нужен первый вариант после перехода к новой структуре, [готовая версия с тем же содержимым](https://github.com/omk-education/reports-study-group/blob/6643f70485d47b537866e7e8a0d70bccc5c2eaba/reports-study-group.html) доступна в истории репозитория через **Download raw file**. Для новых изменений выбирайте свежий артефакт.
 
 ## Начало работы
 
@@ -74,8 +82,61 @@
 
 Локальный черновик зависит от браузера и пути файла. Он может исчезнуть при очистке данных. Регулярно сохраняйте резервную копию JSON. На общих компьютерах используйте отдельный профиль. Файлы проектов и отчёты содержат персональные данные и не зашифрованы. Не добавляйте их в GitHub и не прикладывайте к обращениям в открытом репозитории.
 
+## Разработка и сборка
+
+В репозитории хранятся исходные файлы. Сборку выполняет [GitHub Actions](.github/workflows/ci.yml) при push, pull request и ручном запуске **Run workflow**. Готовый HTML попадает в артефакт после всех проверок. Результат в `dist/` не нужно коммитить. Для локальной сборки достаточно Python 3.10 или новее со стандартной библиотекой.
+
+```sh
+python scripts/build.py
+```
+
+Команда создаёт `dist/reports-study-group.html` и печатает SHA-256. Сборка не обращается в сеть. Порядок включения стилей и скриптов указан в [src/index.html](src/index.html) строками вида `/* @include js/metrics.js */`. Все части JavaScript используют общую область видимости одного встроенного скрипта. Если добавляете файл в `src/js` или `src/css`, включите его в шаблон один раз. После изменения исходников повторите сборку.
+
+| Что изменяется | Файлы |
+| --- | --- |
+| Каркас, стили и доступность | `src/index.html`, `src/css/`, `src/js/ui-helpers.js`, `screen.js` |
+| Модель, настройки и показатели | `project.js`, `metrics.js` |
+| Таблица, перетаскивание и вставка | `grid.js`, `ordering.js`, `editing.js` |
+| Чтение XLSX, ZIP и импорт | `workbook-reader.js`, `import.js` |
+| Ведомости, стипендии, отчёт и печать | `summary.js`, `group-forms.js`, `print-layout.js` |
+| Свод отделения | `department.js` |
+| Генерация DOCX/XLSX и скачивание | `office-writers.js`, `export-screen.js`, `downloads.js` |
+| Обработчики интерфейса | `actions.js`, `events.js` |
+
+### Локальный справочник
+
+Стандартная сборка GitHub использует пустой справочник стартовых планов. Загрузить дисциплины через интерфейс можно в любой сборке. Чтобы встроить справочник для локальной раздачи, сохраните JSON вне репозитория и укажите его при сборке.
+
+```json
+[
+  {
+    "group": "1 Тест",
+    "year": "2026-2027",
+    "term": "1",
+    "course": "1",
+    "specialty": "Тестовая специальность",
+    "subjects": [
+      {"name": "Дисциплина", "type": "sem", "plan": "all"},
+      {"name": "Курсовая работа", "type": "course", "plan": "individual"}
+    ]
+  }
+]
+```
+
+```sh
+python scripts/build.py --plans ../plans.json --output dist/college.html
+```
+
+Вид контроля задаётся кодом `sem`, `practice`, `credit`, `exam` или `course`. Планы обозначаются `all`, `main` и `individual`. Сборщик отклоняет посторонние поля. Не помещайте ФИО в названия дисциплин.
+
 ## Проверка
 
-[GitHub Actions](https://github.com/omk-education/reports-study-group/actions) запускает браузерные проверки при push, pull request и вручную. Используются только синтетические данные. Проверяются автономная работа из файла, импорт, вставка, ИУП, перетаскивание, отмена, быстрый ввод, проверка пакетов групп, свод отделения, JSON, структура XLSX и DOCX, ZIP, число и размер страниц А4. После успешного запуска доступен артефакт с одним HTML.
+```sh
+python scripts/build.py
+python -m unittest discover -s tests -p "test_*.py" -v
+python -m pip install playwright==1.56.0 openpyxl==3.1.5 python-docx==1.1.2 pypdf==5.4.0
+python -m playwright install chromium
+python tests/smoke.py
+```
 
-Для локального прогона установите зависимости из [.github/workflows/ci.yml](.github/workflows/ci.yml), затем выполните `python -m playwright install chromium` и `python tests/smoke.py`. Можно задать переменную окружения `CHROMIUM_PATH` с путём к установленному Chromium.
+Для установленного Chromium можно задать переменную окружения `CHROMIUM_PATH`. Используются синтетические данные. Проверяются воспроизводимость сборки, состав справочника, автономная работа из файла, импорт, массовая вставка, ИУП, перетаскивание, отмена, быстрый ввод, проверка пакетов групп, свод отделения, совместимость с сохранёнными проектами, XLSX, DOCX, ZIP и печать А4.

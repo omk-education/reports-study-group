@@ -73,6 +73,16 @@ def test(app, work):
     paste('5\n4\nнезачет')
     assert js('stats().pu') == '100%'
     app.locator('[data-meta=include]').check()
+    assert js('stats().pu') == '—'
+    app.locator('[data-meta=include]').uncheck()
+    # Даже вне расчёта ИУП требует всех своих оценок.
+    click('nav:docs')
+    assert app.locator('[data-act=export]').is_disabled()
+    click('review')
+    assert js('document.activeElement.closest("td").dataset.pos') == '2,1'
+    paste('4')
+    assert js('gaps().length') == 0
+    app.locator('[data-meta=include]').check()
     assert js('stats().pu') == '67%'
     app.locator('[data-meta=include]').uncheck()
     click('nav:attendance')
@@ -136,6 +146,7 @@ def test(app, work):
     for i, row in enumerate([[1, 'Тест А', 5, 'зач.', 'прим.', 5, 1, 2, 3, 4], [], [1, 'Тест Б', 'н/а', 'незачет']]):
         for j, v in enumerate(row):
             w.cell(i+8, j+1, v)
+    w.column_dimensions['C'].hidden = True  # заполненный столбец должен сохраниться
     wb.save(work/'synthetic.xlsx')
     click('nav:grades')
     click('import')
@@ -144,6 +155,29 @@ def test(app, work):
     assert js('P.students.length===2 && counted().length===1 && stats().pu==="100%"')
     assert js('sum(hours(P.students[0]))') == 10
     assert js('P.students[1].individual')
+    # Целиком пустая дисциплина в видимом столбце не может исчезнуть из расчёта.
+    w['C8'] = None
+    w.column_dimensions['C'].hidden = False
+    wb.save(work/'empty.xlsx')
+    click('import')
+    upload('load:summary', work/'empty.xlsx')
+    click('accept')
+    assert js('stats().pu') == '—' and js('gaps().length') == 1
+    click('nav:docs')
+    assert app.locator('[data-act=bundle]').is_disabled()
+    click('nav:grades')
+    w.column_dimensions['C'].hidden = True
+    wb.save(work/'hidden.xlsx')
+    click('import')
+    upload('load:summary', work/'hidden.xlsx')
+    app.wait_for_selector('#hiddenSubjects')
+    assert not app.is_checked('#hiddenSubjects')
+    assert 'пустых оценок — 0' in app.inner_text('dialog')
+    app.check('#hiddenSubjects')
+    assert 'пустых оценок — 1' in app.inner_text('dialog')
+    app.uncheck('#hiddenSubjects')
+    click('accept')
+    assert js('P.subjects.length') == 1 and js('gaps().length') == 0
     assert not errors, errors
     assert not network, network
 

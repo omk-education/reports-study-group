@@ -65,7 +65,7 @@ td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
 .grid tr:hover td{background:#f7faff}
 .grid td.result{background:#f5f8fc;font-weight:600;color:#3e5472}
 .grid input{border:0;border-radius:0;background:transparent;text-align:center;padding:0 2px;width:100%;height:100%;min-height:var(--row);font-weight:500;font-size:14px}
-.grid input.left{text-align:left;font-size:13px;padding:0 7px}.grid input:focus{box-shadow:inset 0 0 0 2px #3672e1;outline:none}
+.grid input.miss{background:#fff3d8;box-shadow:inset 0 -2px #e6a544}.grid input.left{text-align:left;font-size:13px;padding:0 7px}.grid input:focus{box-shadow:inset 0 0 0 2px #3672e1;outline:none}
 .grid td.chosen{background:#e9f2ff}.grid .g5{color:#0a805b}.grid .g4{color:#2255b2}.grid .g3{color:#9e620d}.grid .g2{color:#c13a2b;background:#ffefeb}.grid .na{font-size:12px;color:#9e4053}
 .grid .placeholder{background:#fafbfd}.grid td .flat{min-height:27px;padding:3px}.grid tr.split td{background:#f4f0ff;color:#67469e;padding:5px 10px;height:30px;font-size:12px;font-weight:600;text-align:left;white-space:nowrap}.grid .split span{position:sticky;left:8px}
 .grid .sub{display:block;color:#79879e;font-weight:400;font-size:11px}
@@ -149,7 +149,7 @@ const uid=()=>crypto.randomUUID?.()||'k'+Math.random().toString(36).slice(2);
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 function blank(){
  const year=+today().slice(0,4)-(+today().slice(5,7)<8?1:0);
- return {format:'reports-study-group',version:1,demo:false,students:[],subjects:[],meta:{group:'',year:year+'-'+(year+1),term:+today().slice(5,7)<8?'2':'1',course:'1',specialty:'09.02.07 Информационные системы и программирование',college:'ГБПОУ Республики Марий Эл\n«Оршанский многопрофильный колледж им. И. К. Глушкова»',director:'',teacher:'',genitive:'',head:'',department:'Зав. отделением информационных систем',leader:'',date:today(),include:false,skipEmpty:true,manualPu:'',pages:'1',start:'',initial:'',left:'',came:'',clubs:'',sports:'',events:'',matches:'',praise:'',penalty:'',ideas:'',...Object.fromEntries([600,1100,1000,1100,1000,1000].map((v,i)=>['rate'+i,String(v)]))}};
+ return {format:'reports-study-group',version:1,demo:false,students:[],subjects:[],meta:{group:'',year:year+'-'+(year+1),term:+today().slice(5,7)<8?'2':'1',course:'1',specialty:'09.02.07 Информационные системы и программирование',college:'ГБПОУ Республики Марий Эл\n«Оршанский многопрофильный колледж им. И. К. Глушкова»',director:'',teacher:'',genitive:'',head:'',department:'Зав. отделением информационных систем',leader:'',date:today(),include:false,pages:'1',start:'',initial:'',left:'',came:'',clubs:'',sports:'',events:'',matches:'',praise:'',penalty:'',ideas:'',...Object.fromEntries([600,1100,1000,1100,1000,1000].map((v,i)=>['rate'+i,String(v)]))}};
 }
 function person(name,individual=false){return {id:uid(),name,individual,grades:{},hours:{},behavior:'',effort:'',money:{},ach:{},note:''}}
 function subject(name,type='sem',plan='all'){return {id:uid(),name,type,plan}}
@@ -167,9 +167,7 @@ function validate(d){
  if(d?.format!=='reports-study-group'||d.version!==1||!Array.isArray(d.students)||!Array.isArray(d.subjects)||!d.meta)throw Error('Это не проект «Ведомости» версии 1.');
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const check=(v,m)=>{if(!v)throw Error('Повреждены данные проекта. '+m)};
- if(d.meta.skipEmpty==null)d.meta.skipEmpty=true;
- if(d.meta.manualPu==null)d.meta.manualPu='';
- check(/^([0-9]{1,2}|100)?$/.test(d.meta.manualPu),'ПУ');
+ delete d.meta.skipEmpty;delete d.meta.manualPu;
  for(let [k,v] of Object.entries(blank().meta))check(typeof d.meta[k]===typeof v,k);
  check(['1','2'].includes(d.meta.pages)&&['1','2'].includes(d.meta.term),'Параметры печати и семестра');
  for(let arr of [d.subjects,d.students]){
@@ -219,23 +217,44 @@ const applies=(s,c)=>c.plan==='all'||(c.plan==='individual')===s.individual;
 const grade=(s,c)=>applies(s,c)?s.grades[c.id]||'':'—';
 const hour=(s,i)=>sum(Object.values(s.hours).map(a=>a[i]));
 const hours=s=>range(4).map(i=>hour(s,i));
-function unusedColumn(c,s){
- return P.meta.skipEmpty&&!P.students.some(other=>other.individual===s.individual&&applies(other,c)&&other.grades[c.id]&&other.grades[c.id]!=='—');
+function gaps(){
+ const cs=courseList(),out=[];
+ for(const s of ordered())for(const c of cs)if(grade(s,c)==='')out.push({s,c});
+ return out;
+}
+function missingMessage(){
+ if(!P.students.length)return 'Добавьте студентов.';
+ if(!P.subjects.length)return 'Добавьте дисциплины в учебный план.';
+ const empty=gaps();
+ return empty.length?'Не выставлено оценок — '+empty.length+'. Первая пустая ячейка — '+empty[0].s.name+', '+empty[0].c.name+' ('+types[empty[0].c.type]+').':'';
+}
+function ready(id){
+ if(['absence','positive'].includes(id))return !!P.students.length;
+ return !missingMessage();
+}
+function review(){
+ const a=gaps();
+ if(!P.students.length)return navigate('students');
+ if(!P.subjects.length)return navigate('subjects');
+ if(!a.length)return notify('Все оценки заполнены.');
+ const x=a[0];view=x.c.type==='sem'?'sem':'att';navigate('grades');
+ const r=gridRows.indexOf(x.s),j=gridCols.findIndex(c=>c.c===x.c);
+ let input=at(r,j)?.querySelector('input');if(input){input.focus();input.scrollIntoView({block:'center',inline:'center'})}
 }
 function score(s,part='all'){
  const cs=courseList(part),g=cs.map(c=>grade(s,c)).filter(v=>v!=='—');
  const n=marks.map(v=>g.filter(x=>x===v).length);
  const bad=n[3]+n[4]+n[6],missing=g.filter(x=>!x).length;
- const pending=missing?cs.filter(c=>!grade(s,c)&&!unusedColumn(c,s)).length:0;
+ const pending=missing;
  const pass=g.length>missing&&!bad&&!pending&&!n[7],good=pass&&!n[2],fine=good&&!n[1]&&n[0]>0;
- return {g,n,bad,missing,pending,pass,good,fine,subjects:values=>cs.filter(c=>values.includes(grade(s,c))&&(grade(s,c)!==''||!unusedColumn(c,s))).map(c=>c.name)};
+ return {g,n,bad,missing,pending,pass,good,fine,subjects:values=>cs.filter(c=>values.includes(grade(s,c))).map(c=>c.name)};
 }
 function stats(part='all'){
  const all=counted().map(s=>score(s,part)).filter(x=>x.g.length);
  const n=marks.map((v,i)=>sum(all.map(x=>x.n[i])));
  const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
- const eligible=all.filter(x=>x.g.length>x.missing||x.pending),calcPu=pct(eligible.filter(x=>x.pass).length,eligible.length);
- return {n,calcPu,pu:part==='all'&&P.meta.manualPu!==''?P.meta.manualPu+'%':calcPu,kpu:pct(eligible.filter(x=>x.good).length,eligible.length),vpu:pct(n[0]+n[1],sum(n.slice(0,5))),missing:sum(all.map(x=>x.missing)),bad:sum(all.map(x=>x.bad))};
+ const missing=sum(all.map(x=>x.missing));
+ return {n,pu:missing?'—':pct(all.filter(x=>x.pass).length,all.length),kpu:missing?'—':pct(all.filter(x=>x.good).length,all.length),vpu:missing?'—':pct(n[0]+n[1],sum(n.slice(0,5))),missing,bad:sum(all.map(x=>x.bad))};
 }
 const group=()=>P.meta.group||'Новая группа',term=()=>P.meta.term==='2'?'II':'I';
 const periodText=()=>term()+' семестр · '+P.meta.year;
@@ -267,7 +286,7 @@ function showForm(){
  el('content').innerHTML=page==='settings'?
  fields('Группа и период',['group','Группа'],['course','Курс','number'],['year','Учебный год'],['term','Семестр',{1:'I',2:'II'}],['specialty','Код и название специальности','text',true],['college','Учебное заведение','area',true])+
  fields('Подписи и дата',['director','Директор'],['teacher','Классный руководитель'],['genitive','Руководитель в родительном падеже'],['department','Должность заведующего'],['head','Заведующий отделением'],['leader','Староста'],['date','Дата составления','date'])+
- '<div class="box pad stack"><h2>Показатели и печать</h2>'+field('include','Учитывать ИУП в общих показателях, итогах пропусков и отчёте','check')+field('pages','Сводная ведомость',{'1':'1 лист А4 · альбомный','2':'2 листа А4 · книжные, для склейки'})+field('skipEmpty','Пропускать целиком пустые дисциплины отдельно для общего плана и ИУП','check')+field('manualPu','Общий ПУ вручную, % · оставьте пустым для автоматического расчёта','number')+'<small>ПУ — доля успевающих. КПУ — доля успевающих без троек. ВПУ — доля четвёрок и пятёрок среди оценок 2–5 и н/а. Зачёты в ВПУ не входят. Пропуск в частично заполненном столбце оставляет результат незавершённым. Прочерк исключает дисциплину.</small></div>'+
+ '<div class="box pad stack"><h2>Показатели и печать</h2>'+field('include','Учитывать ИУП в общих показателях, итогах пропусков и отчёте','check')+field('pages','Сводная ведомость',{'1':'1 лист А4 · альбомный','2':'2 листа А4 · книжные, для склейки'})+'<small>ПУ — доля успевающих. КПУ — доля успевающих без троек. ВПУ — доля четвёрок и пятёрок среди оценок 2–5 и н/а. Зачёты в ВПУ не входят. Для каждого студента заполните все оценки его плана. Прочерк допустим только для дисциплины, которую студент не изучает.</small></div>'+
  fields('Размеры стипендий, ₽',...moneyLabels.map((t,i)=>['rate'+i,t,'number'])):
  fields('Движение студентов · на конец семестра '+P.students.length,['initial','На начало обучения','number'],['start','На начало семестра','number'],['left','Выбыли · ФИО, номер и дата приказа','area',true],['came','Прибыли · ФИО, номер и дата приказа','area',true])+
  fields('Внеурочная работа',['clubs','Кружки','area'],['sports','Секции','area'],['events','ОКМ · название и число участников','area',true],['matches','Спортивные мероприятия','area',true])+
@@ -311,7 +330,7 @@ function value(s,c){
  default:return s[c.key]||'';
  }
 }
-function cellClass(v,c){return c.kind==='grade'||c.kind==='effort'?(['2','3','4','5'].includes(v)?'g'+v:['н/а','н/у','незач.'].includes(v)?'na':v==='зач.'?'g5':''):''}
+function cellClass(v,c){if(!v&&c.kind==='grade')return 'miss';return c.kind==='grade'||c.kind==='effort'?(['2','3','4','5'].includes(v)?'g'+v:['н/а','н/у','незач.'].includes(v)?'na':v==='зач.'?'g5':''):''}
 function editable(s,c){return !!c&&!['count','total','tools'].includes(c.kind)&&(c.kind!=='grade'||applies(s,c.c))}
 function drawTable(keep=false){
  const wrap=el('scroll'),pos=[wrap.scrollLeft,wrap.scrollTop];selection=null;
@@ -341,8 +360,8 @@ function drawTable(keep=false){
 function updateBottom(){
  let st=stats(),g=page==='grades';
  if(g)el('stats').innerHTML=summaryCards();
- el('bottom').innerHTML='<span>Строк '+gridRows.length+' из '+P.students.length+' · ИУП '+P.students.filter(s=>s.individual).length+'</span><span id="selInfo"></span>'+(g?'<span>ВПУ '+st.vpu+' · Пустых оценок '+st.missing+' · Долгов '+st.bad+'</span>':'');
- el('hint').innerHTML=(P.meta.manualPu!==''?'<p class="notice warn">Общий ПУ задан вручную — '+esc(P.meta.manualPu)+'%. По оценкам — '+st.calcPu+'. Изменить можно в настройках.</p>':'')+'<div class="between muted tiny"><span>'+(g?'Оценки 2–5, зач., незач., н/а, н/у (уваж.), — (не изучает). ':'')+'Выделите блок мышью или Shift + стрелки. Ctrl+C и Ctrl+V работают с Excel.</span>'+field('include','Учитывать ИУП в итогах','check')+'</div>';
+ el('bottom').innerHTML='<span>Строк '+gridRows.length+' из '+P.students.length+' · ИУП '+P.students.filter(s=>s.individual).length+'</span><span id="selInfo"></span>'+(g?'<span>ВПУ '+st.vpu+' · Пустых оценок '+gaps().length+' · Долгов '+st.bad+'</span>':'');
+ el('hint').innerHTML=(g&&gaps().length?'<div class="notice warn between">'+esc(missingMessage())+btn('review','Перейти к ячейке','arrow')+'</div>':'')+'<div class="between muted tiny"><span>'+(g?'Оценки 2–5, зач., незач., н/а, н/у (уваж.), — (не изучает). ':'')+'Выделите блок мышью или Shift + стрелки. Ctrl+C и Ctrl+V работают с Excel.</span>'+field('include','Учитывать ИУП в итогах','check')+'</div>';
 }
 function norm(t){return String(t??'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.\s]/g,'')}
 function normalize(v,kind){
@@ -518,17 +537,20 @@ async function readWorkbook(buffer){
    if(r>15000||j>1500)throw Error('Слишком много строк или столбцов в книге.');
    (rows[r]??=[])[j]=String(v).trim();
   }
-  sheets.push({name:get(sh,'name'),rows:Array.from(rows,r=>r||[])});
+  const hidden=new Set();
+  for(let col of all(xml,'col'))if(['1','true'].includes(get(col,'hidden')))for(let j=+get(col,'min')-1;j<Math.min(1501,+get(col,'max'));j++)hidden.add(j);
+  const values=Array.from(rows,r=>r||[]);values.hidden=hidden;
+  sheets.push({name:get(sh,'name'),rows:values});
  }
  if(!sheets.length)throw Error('Нет доступных листов.');return sheets;
 }
-function fromSummary(rows,filename=''){
+function fromSummary(rows,filename='',includeHidden=false){
  const h=rows.findIndex(a=>a.some(x=>norm(x).includes('семестровыеоценки'))||a.some(x=>norm(x)==='поведение')&&a.some(x=>norm(x)==='фио'));
  if(h<0)return null;
  const top=rows[h],sub=rows[h+1],names=rows[h+2];
  const end=top.findIndex(v=>norm(v)==='поведение');
  if(end<2||!sub||!names)throw Error('Не распознана шапка сводной ведомости.');
- let d=blank(),mapping=[],kind='sem',exam=false;
+ let d=blank(),mapping=[],kind='sem',exam=false;rows.omitted=[];
  for(let j=2;j<end;j++){
   const t=norm(top[j]),key=norm(sub[j]);
   if(t.includes('промежут'))exam=true;
@@ -536,6 +558,10 @@ function fromSummary(rows,filename=''){
   else if(key&&exam)kind=typeOf(key);
   let title=names[j]||(t.includes('курс')?'Курсовая работа':'');
   if(!title)continue;
+  if(rows.hidden?.has(j)){
+   const active=rows.slice(h+3).some(r=>/^\d+$/.test(r[0])&&r[1]&&r[j]&&!['н/а','—','-'].includes(norm(r[j])));
+   if(!active){rows.omitted.push(col(j)+' · '+title);if(!includeHidden)continue}
+  }
   const c=subject(title,kind);
   mapping.push([j,c]);d.subjects.push(c);
  }
@@ -559,7 +585,7 @@ function fromSummary(rows,filename=''){
  m.group=(head.match(/групп[ыа]\s+([0-9]+\s*[а-яёa-z]+\d*)/i)?.[1]||filename.match(/(\d)\s*([а-яё]{2,6}\d*)(?=[\s._-]|$)/i)?.slice(1).join(' ')||'').toUpperCase();
  m.director=(rows[1]?.[0]||'').replace(/^.*директор[\s_]+/i,'').trim();
  for(let a of rows){
-  if(/классный руководитель/i.test(a[0]))m.teacher=a[2]||'';
+  if(/классный руководитель/i.test(a[0]||a[1]))m.teacher=a[2]||'';
   if(/зав.*отделением/i.test(a[0])){m.department=a[0];m.head=a[2]||''}
  }
  return d;
@@ -600,12 +626,12 @@ async function loadTable(f,mode){
   const [a,b]=sheets, width=Math.max(...a.rows.map(r=>r.length));
   sheets=[{name:'Сводная',rows:a.rows.map((r,i)=>Array.from({length:width},(_,j)=>r[j]||'').concat(b.rows[i]||[]))}];
  }
- let index=Math.max(0,sheets.findIndex(s=>norm(s.name)==='сводная'));
+ let includeHidden=false,index=Math.max(0,sheets.findIndex(s=>norm(s.name)==='сводная'));
  function show(){
   let rows=sheets[index].rows,result=null,error='',message='',subs=mode==='subjects';
   try{
    if(mode==='summary'||subs){
-    result=fromSummary(rows,f.name);
+    result=fromSummary(rows,f.name,includeHidden);
     if(!result&&subs)result={subjects:importRows(rows,true,'sem')};
     if(!result)result=tableImport(rows);
     if(!result||!subs&&!result.students.length)throw Error('Нужна сводная ведомость или таблица с заголовком ФИО. Для простого списка используйте «Студенты».');
@@ -613,7 +639,7 @@ async function loadTable(f,mode){
     if(!subs){
      message+=' · студентов — '+result.students.length+' · ИУП — '+result.students.filter(s=>s.individual).length;
      let prev=P;
-     try{P=result;message+=' · расчётный ПУ — '+stats().calcPu}finally{P=prev}
+     try{P=result;message+=' · расчётный ПУ — '+stats().pu+' · пустых оценок — '+gaps().length}finally{P=prev}
      const record=rows.find(r=>r.some(x=>x==='ПУ'));
      if(record){const raw=record[record.indexOf('ПУ')+2];if(raw!=null&&isFinite(parseFloat(raw)))message+=' · ПУ в книге — '+Math.round(parseFloat(raw))+'%'}
     }
@@ -621,14 +647,14 @@ async function loadTable(f,mode){
    else message='Данные будут вставлены с выбранной ячейки.';
   }catch(e){error=e.message}
   let preview=rows.slice(0,9).map(r=>'<tr>'+Array.from(r.slice(0,14),v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
-  modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label><p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит текущий проект. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
+  modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label>'+(rows.omitted?.length?'<div class="notice warn">Скрытые предметы без оценок 2–5 и зачётов<br>'+rows.omitted.map(esc).join('<br>')+'<br><label><input id="hiddenSubjects" type="checkbox" '+(includeHidden?'checked':'')+'>Добавить эти предметы в учебный план</label></div>':'')+'<p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит текущий проект. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
    if(mode==='summary'){result.meta.group=el('importGroup').value.trim();replaceProject(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
    else if(subs)addRows(result.subjects.map(c=>[c.name,c.type,c.plan]),true,'sem');
    else if(mode==='students')addRows(rows,false,false);
    else applyBlock(rows);
    closeModal();
   },'Загрузить');
-  el('sheet').onchange=e=>{index=+e.target.value;show()};
+  if(el('hiddenSubjects'))el('hiddenSubjects').onchange=e=>{includeHidden=e.target.checked;show()};el('sheet').onchange=e=>{index=+e.target.value;includeHidden=false;show()};
  }show();
 }
 function importMenu(){
@@ -891,8 +917,10 @@ function paperPages(models){
 function showDocs(){
  const opts=Object.entries(docs).map(([k,[v,ext,i]])=>'<button data-act="doc:'+k+'" class="'+(k===doc?'active':'')+'">'+icon(i)+'<span>'+v+'<small>'+ext+' · A4</small></span></button>').join('');
  const st=stats();
- el('content').innerHTML=(!P.students.length?'<div class="notice warn">Список студентов пуст. Добавьте студентов или загрузите ведомость.</div>':st.missing?'<div class="notice warn">Пустых ячеек оценок — '+st.missing+'. Для дисциплины вне плана поставьте прочерк. '+(P.meta.skipEmpty?'Целиком пустые дисциплины пропущены при расчёте показателей.':'Пустые оценки не считаются успешной сдачей.')+'</div>':'')+'<div class="docs"><section><div class="box list">'+opts+'</div>'+(doc==='summary'?'<div class="box pad stack">'+field('pages','Сводная на А4',{1:'1 лист · альбомный',2:'2 листа · книжные'})+'<small>'+(P.meta.pages==='2'?'Для склейки обрежьте внутренние поля по границе таблицы. ФИО только на первом листе.':'Для широкой ведомости выберите два листа.')+'</small></div>':'')+'<p class="tiny muted">Печать в браузере — А4, масштаб 100%, без колонтитулов. Файл PDF можно сохранить через диалог печати.</p></section><div class="box"><div class="between tools"><strong id="pages"></strong><div class="actions">'+btn('print','Печать / PDF','print')+btn('export','Скачать '+docs[doc][1],'down','primary')+'</div></div><div id="preview"></div></div></div>';
+ el('content').innerHTML=(missingMessage()?'<div class="notice warn between"><span>Черновик. '+esc(missingMessage())+' Для окончательной выгрузки заполните все оценки учебного плана.</span>'+btn('review','Перейти к исправлению','arrow')+'</div>':'')+'<div class="docs"><section><div class="box list">'+opts+'</div>'+(doc==='summary'?'<div class="box pad stack">'+field('pages','Сводная на А4',{1:'1 лист · альбомный',2:'2 листа · книжные'})+'<small>'+(P.meta.pages==='2'?'Для склейки обрежьте внутренние поля по границе таблицы. ФИО только на первом листе.':'Для широкой ведомости выберите два листа.')+'</small></div>':'')+'<p class="tiny muted">Печать в браузере — А4, масштаб 100%, без колонтитулов. Файл PDF можно сохранить через диалог печати.</p></section><div class="box"><div class="between tools"><strong id="pages"></strong><div class="actions">'+btn('print','Печать / PDF','print')+btn('export','Скачать '+docs[doc][1],'down','primary')+'</div></div><div id="preview"></div></div></div>';
  el('preview').innerHTML=paperPages(documentModel(doc));
+ if(!ready(doc)){el('print').innerHTML='';for(let name of ['export','print'])$('[data-act="'+name+'"]').disabled=true}
+ if(!ready('bundle'))$('[data-act="bundle"]').disabled=true;
  el('pages').textContent='А4 · листов '+el('preview').children.length;
  zoomPreview();
 }
@@ -1042,7 +1070,8 @@ async function run(action){
   ask('Обычная стипендия · '+P.meta.rate0+' ₽','Добавить для '+list.length+' чел. по всем оценкам, включая ИУП? '+list.map(plainName).join(', ')+'. Ранее введённые суммы сохранятся.',()=>change(()=>list.forEach(s=>s.money[0]=P.meta.rate0)),'Заполнить');break}
  case 'doc':doc=k;render();break;
  case 'reportDoc':doc='report';navigate('docs');break;
- case 'print':window.print();break;
+ case 'review':review();break;
+ case 'print':if(ready(doc))window.print();else review();break;
  case 'export':{let {name,blob}=exported(doc);download(blob,name);break}
  case 'bundle':await bundle();break;
  case 'help':modal('Как работать с ведомостями','<h3>1. Создайте группу</h3><p>«Создать» открывает чистый проект. Для готовой книги выберите «Сводная» → «Импорт». В настройках проверьте группу, специальность, учебный год и подписи.</p><h3>2. Подготовьте данные</h3><p>В «Студентах» вставьте ФИО и план. В «Учебном плане» добавьте семестр, практику, зачёты, экзамены и курсовые. Один предмет можно использовать несколько раз.</p><h3>3. Введите оценки</h3><p>Щёлкните первую ячейку и вставьте блок Ctrl+V. Выделите диапазон мышью или Shift + стрелки. Ctrl+C копирует, Delete очищает, Ctrl+Z отменяет. «Копировать» без выделения включает ФИО. Пустая ячейка означает, что оценка ещё не введена. Прочерк исключает предмет.</p><h3>4. Проверьте результаты</h3><p>Заполните посещаемость, поведение, стипендии, достижения и свободные поля отчёта. В «Печати и экспорте» доступны А4, Word, Excel и комплект ZIP. Суммы и подписи проверяет руководитель.</p><h3>5. Сохраните проект</h3><p>Ctrl+S скачивает JSON со всеми данными. Для продолжения выберите «Открыть». Черновик хранится в текущем браузере и может быть удалён при очистке данных. JSON и отчёты содержат персональные данные. Храните их в защищённом месте.</p>');break;
@@ -1054,7 +1083,6 @@ document.addEventListener('change',e=>{
  const x=e.target,k=x.dataset.meta,td=x.closest('[data-pos]');
  try{
   if(k){
-   if(k==='manualPu'&&!/^([0-9]{1,2}|100)?$/.test(x.value)){x.value=P.meta[k];throw Error('Введите целое число от 0 до 100.')}
    if(x.type==='number'&&(Number(x.value)<0||!x.checkValidity()||Number(x.value)>99999999)){x.value=P.meta[k];throw Error('Проверьте число.')}
    change(()=>P.meta[k]=x.type==='checkbox'?x.checked:x.value.trim(),page!=='settings'&&page!=='report');
    if(['term','group','year'].includes(k)){el('top').querySelector('strong').textContent=group();el('top').querySelector('.muted').textContent=periodText()}
@@ -1101,7 +1129,7 @@ document.addEventListener('keydown',e=>{
  if(ctrl&&['KeyS','KeyZ','KeyY','KeyP'].includes(e.code)){
   if(e.code!=='KeyS'&&e.code!=='KeyP'&&e.target.matches('input,textarea')&&!td)return;
   e.preventDefault();document.activeElement.blur();
-  if(e.code==='KeyS')run('save');else if(e.code==='KeyP'){if(page!=='docs')navigate('docs');window.print()}else back(e.code==='KeyY'||e.shiftKey);return;
+  if(e.code==='KeyS')run('save');else if(e.code==='KeyP'){if(page!=='docs')navigate('docs');if(ready(doc))window.print();else notify(missingMessage())}else back(e.code==='KeyY'||e.shiftKey);return;
  }
  if(!selection||!el('scroll')||e.target.id==='query')return;
  if(key==='Delete'){e.preventDefault();try{applyBlock([['']],true)}catch(err){fail(err)}return}

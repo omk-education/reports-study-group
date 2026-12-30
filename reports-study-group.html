@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Ведомости · Учебная группа</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17263d;--muted:#607189;--line:#dce4ef;--blue:#245ad6;--pale:#ecf3ff;--green:#10785f;--red:#b34130;--side:222px;--name:250px;--row:43px;--bg:#f4f7fb}
+body{margin:0;color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif;background:var(--bg)}
+button,input,textarea,select{font:inherit;color:inherit}button,input,select,textarea,.box{border:1px solid var(--line);border-radius:8px;background:white}
+button{display:inline-flex;gap:7px;align-items:center;justify-content:center;cursor:pointer;min-height:36px;padding:7px 12px;font-weight:550;white-space:nowrap;transition:background .12s}
+button:hover{background:#f1f5fc;border-color:#bac8de}button:disabled{opacity:.42;pointer-events:none}
+:focus-visible{outline:2px solid #477ef2;outline-offset:1px}
+svg{width:18px;height:18px;flex:none;vertical-align:middle}
+.primary{color:white;background:var(--blue);border-color:var(--blue)}
+.primary:hover{background:#194ab9;color:white}.light{background:var(--pale);color:var(--blue);border-color:transparent}.flat{background:none;border-color:transparent;padding:6px;color:var(--muted)}
+.bad{color:var(--red)}.ok{color:var(--green)}.muted,small{color:var(--muted)}small,.tiny{font-size:12px}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.7px;line-height:1.25}h2{font-size:18px}h3{font-size:15px}
+p{margin:6px 0}.row,.between,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.actions{gap:7px}.grow{flex:1}
+aside{background:#142743;color:#c4d2e6;width:var(--side);position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;overflow:auto;z-index:10;padding:0 12px 16px}
+.brand{height:74px;display:flex;align-items:center;gap:11px;color:white;font-size:20px;font-weight:650;letter-spacing:-.5px;padding:0 11px;flex-shrink:0}
+.logo{display:grid;place-items:center;background:linear-gradient(138deg,#548dff,#2b62dc);border-radius:10px;width:34px;height:34px}.logo svg{width:23px;height:23px}
+aside button{display:flex;width:100%;border:0;background:transparent;color:inherit;font-weight:500;justify-content:flex-start;gap:12px;padding:11px 12px;margin:2px 0}
+aside button:hover{background:#203859}aside button.active{background:#2d5fcc;color:#fff;font-weight:600}
+aside .section{font-size:10px;letter-spacing:1.5px;color:#90a6c5;font-weight:bold;text-transform:uppercase;padding:23px 12px 7px}
+aside .foot{margin-top:auto;padding-top:30px}
+.local{display:flex;align-items:center;gap:9px;margin:12px 8px 0;color:#a8bedb;padding:15px 3px 0;border-top:1px solid #304464;font-size:12px}
+#shell{margin-left:var(--side)}
+header{min-height:68px;padding:12px 28px;background:white;border-bottom:1px solid var(--line)}
+header strong{font-size:16px}[data-act="menu"]{display:none}.pill{border-radius:6px;padding:3px 8px;font-size:12px;background:#edf2f9;color:#4c6080;display:inline-flex;align-items:center;gap:5px;font-weight:550}
+.pill.demo{color:#955400;background:#fff2d6}.pill.iup{background:#efebff;color:#664bb6}
+main{padding:24px 28px 36px;max-width:2150px;margin:auto}
+.title{margin-bottom:20px}.title p{margin:5px 0 0;color:var(--muted)}
+.box{border-radius:12px;box-shadow:0 2px 3px #29466c04;margin-bottom:16px;min-width:0}
+.pad{padding:19px 21px}.stack{display:grid;gap:15px}.stack>.box{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{display:flex;align-items:center;gap:13px;margin:0;padding:16px}
+.stat i,.tile{height:41px;width:41px;border-radius:11px;display:grid;place-items:center;color:#3166ce;background:#edf3ff;flex:none}
+.stat svg,.tile svg{width:22px;height:22px}.stat:nth-child(2) i{background:#e5f7f0;color:#138567}.stat:nth-child(3) i{background:#f0edff;color:#7052c3}.stat:nth-child(4) i{background:#fff1df;color:#bc680c}
+.stat b{font-size:23px;display:block;letter-spacing:-.6px;line-height:1.25}.stat span{font-size:12px;color:var(--muted)}
+.tools{padding:13px 15px}.tabs{display:flex;gap:20px;padding:0 17px;border-bottom:1px solid var(--line);overflow:auto}
+.tabs button{background:none;border:none;padding:14px 0 12px;border-radius:0;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.active{color:var(--blue);border-color:var(--blue)}.tabs button:hover{color:var(--blue)}
+input,textarea,select{min-height:37px;padding:7px 10px;max-width:100%;min-width:0}
+input[type=checkbox]{min-height:0;width:16px;height:16px;accent-color:var(--blue);vertical-align:middle;margin:0 4px 1px 0}
+textarea{width:100%;resize:vertical;min-height:90px}
+.field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#43556e;font-weight:550}
+.field input,.field select,.field textarea{font-size:14px;color:var(--ink);font-weight:400;width:100%}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:15px;margin-top:14px}
+.wide{grid-column:1/-1}.fields+.fields{margin-top:15px}
+.find{position:relative;display:flex;align-items:center}.find svg{position:absolute;left:10px;color:#8391a7}.find input{padding-left:34px;width:195px}
+.scroll{overflow:auto;max-height:max(330px,calc(100vh - 395px));scrollbar-color:#b4c3d9 #f4f7fc;scroll-padding-top:95px;scroll-padding-left:calc(44px + var(--name))}
+.scroll.tall{max-height:max(360px,calc(100vh - 283px))}
+table{border-collapse:separate;border-spacing:0;font:inherit;width:100%;font-variant-numeric:tabular-nums}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.grid{table-layout:fixed;font-size:13px}.grid td,.grid th{padding:0 6px;text-align:center;border-right:1px solid #e3e9f2}
+.grid thead{position:sticky;top:0;z-index:4}.grid th{background:#f5f8fc;font-size:12px;color:#50627b;line-height:1.25;height:65px;font-weight:600;overflow-wrap:anywhere}
+.grid th div{hyphens:auto;max-height:58px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.grid th.section{height:31px;color:#3057a3;background:#eaf1ff}.grid th.alt{color:#176f66;background:#e8f6f4}
+.grid td{height:var(--row);background:white;position:relative}.grid td.edit{padding:0}.grid td:first-child,.grid th:first-child{position:sticky;left:0;z-index:2;color:#647794}
+.grid td:nth-child(2),.grid th:nth-child(2){position:sticky;left:44px;z-index:2;text-align:left;padding-left:12px;box-shadow:2px 0 3px #26384b08}
+.grid td.name{font-weight:500;overflow-wrap:anywhere;padding-block:5px}.grid td.name .pill{margin-left:6px;font-size:10px}
+.grid tr:hover td{background:#f7faff}
+.grid td.result{background:#f5f8fc;font-weight:600;color:#3e5472}
+.grid input{border:0;border-radius:0;background:transparent;text-align:center;padding:0 2px;width:100%;height:100%;min-height:var(--row);font-weight:500;font-size:14px}
+.grid input.left{text-align:left;font-size:13px;padding:0 7px}.grid input:focus{box-shadow:inset 0 0 0 2px #3672e1;outline:none}
+.grid td.chosen{background:#e9f2ff}.grid .g5{color:#0a805b}.grid .g4{color:#2255b2}.grid .g3{color:#9e620d}.grid .g2{color:#c13a2b;background:#ffefeb}.grid .na{font-size:12px;color:#9e4053}
+.grid .placeholder{background:#fafbfd}.grid td .flat{min-height:27px;padding:3px}.grid tr.split td{background:#f4f0ff;color:#67469e;padding:5px 10px;height:30px;font-size:12px;font-weight:600;text-align:left;white-space:nowrap}.grid .split span{position:sticky;left:8px}
+.grid .sub{display:block;color:#79879e;font-weight:400;font-size:11px}
+.bottom{padding:11px 15px;font-size:12px;color:var(--muted)}
+.empty{padding:48px 18px;text-align:center}.empty .tile{margin:0 auto 14px;width:54px;height:54px}.empty p{color:var(--muted);margin:7px 0 18px}.empty .actions{justify-content:center}
+.notice{padding:12px 15px;background:#eaf2ff;color:#335481;border-radius:9px;margin-bottom:16px;font-size:13px}.warn{background:#fff4db;color:#865314}
+dialog{border:none;border-radius:15px;color:var(--ink);padding:0;width:min(620px,96vw);max-height:91vh;box-shadow:0 20px 70px #112c5233}
+dialog::backdrop{background:#14284365}dialog .between.head{border-bottom:1px solid var(--line);padding:13px 20px}
+dialog .body{padding:20px}dialog .end{background:#f8fafd;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;position:sticky;bottom:0}
+dialog p{margin-bottom:12px}dialog .body>.row{margin-bottom:10px}dialog .preview{max-height:210px;overflow:auto;font-size:12px}dialog .preview td{white-space:nowrap;padding:5px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);border-radius:10px;padding:12px 21px;background:#183150;color:white;z-index:33;max-width:90vw;box-shadow:0 6px 24px #17263d20;pointer-events:none}
+#toast:empty{display:none}.choices{display:grid;gap:8px;margin:12px 0}.choices button{justify-content:flex-start;white-space:normal;text-align:left;padding:13px}
+.subject{display:grid;grid-template-columns:30px minmax(150px,1fr) 175px 105px 110px;gap:8px;align-items:center;margin-top:9px}.subject input,.subject select{width:100%}
+hr{border:none;border-top:1px solid var(--line);margin:16px 0}
+.docs{display:grid;grid-template-columns:260px minmax(0,1fr);gap:18px;align-items:start}
+.docs .list{padding:8px}.docs .list button{width:100%;white-space:normal;text-align:left;justify-content:flex-start;padding:12px 10px;gap:11px;border-color:transparent}
+.docs .list button small{display:block;font-weight:400;margin-top:2px}
+.docs .list button.active{background:var(--pale);color:var(--blue)}
+#preview{background:#e0e6f0;padding:16px;overflow:auto;max-height:74vh;border-radius:0 0 10px 10px}
+.page{background:white;color:#111;box-shadow:0 2px 10px #162b4624;overflow:hidden;font-family:"Times New Roman",serif;margin:0 auto 14px;position:relative}
+.paper{border-collapse:collapse;table-layout:fixed;text-align:center;line-height:1.12}
+.paper td{border:.25mm solid #111;padding:0 .45mm;text-align:center;overflow-wrap:anywhere;white-space:pre-line}
+.paper td.l{text-align:left;padding-left:1.4mm}.paper td.b{font-weight:bold}.paper td.v{padding:.8mm 0}
+.paper .v span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;text-align:center;line-height:1.12;vertical-align:middle}
+.paper td.plain{border:0;font-weight:bold}.paper td.total{text-align:right;padding-right:2mm}
+.paper td.stripe{background:#f2f2f2}.paper td.line{border:0;border-bottom:.25mm solid black;text-align:right;font-weight:bold}
+.page .para{white-space:pre-line;overflow-wrap:anywhere;line-height:1.2;margin:0 0 1.6mm}
+.page .para.head{text-align:center;font-size:1.12em;font-weight:bold}.page .para.h{font-weight:bold;margin-top:2mm}.page .para.sign{margin-top:4mm;white-space:pre-wrap}
+#print{display:none}
+@media(max-width:1230px){:root{--side:195px;--name:218px}main{padding:20px 18px}header{padding:12px 18px}.stat{gap:8px;padding:12px}.stats{gap:8px}.docs{grid-template-columns:222px minmax(0,1fr)}aside{padding-inline:7px}.brand{font-size:18px}}
+@media(max-width:1050px){:root{--side:0px}aside{width:218px;display:none}aside.show{display:flex}[data-act="menu"]{display:flex}.shade{position:fixed;inset:0;background:#0a1c3666;z-index:9}.stat b{font-size:20px}}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stat i{height:31px;width:31px}.stat{padding:9px}.stat span{font-size:11px}.stat b{font-size:18px}.docs{display:block}.subject{grid-template-columns:23px 1fr 100px}.subject input{grid-column:2/4}.subject select:first-of-type{grid-column:2}.subject .actions{grid-column:2/4}.hide-sm{display:none}main,header{padding:12px}.pad{padding:14px}.title{margin-bottom:12px}h1{font-size:22px}.tabs{gap:14px}.tools{padding:10px}.find input{width:150px}:root{--name:159px}.grid td.name{font-size:12px;padding-left:6px}.row,.actions{gap:6px}button{padding:7px 9px;font-size:13px}.scroll{max-height:60vh}}
+@media print{body{background:white;margin:0}#shell,aside,dialog,#toast,#preview,.shade{display:none!important}#print{display:block}.page{box-shadow:none;margin:0;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}.page:last-child{break-after:auto}}
+</style>
+<style id="pageStyle"></style></head>
+<body>
+<aside id="side"></aside><div id="shell"><header class="between" id="top"></header><main id="main"></main></div>
+<dialog id="modal"></dialog><div id="toast" role="status"></div><div id="print"></div>
+<input type="file" id="file" hidden>
+<datalist id="choosePlan"><option value="Общий"><option value="ИУП"></datalist>
+<datalist id="chooseBehavior"><option value="прим."><option value="удовл."><option value="неудовл."></datalist>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const el=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const paths={
+ book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M6 9h2m8 0h2M6 13h2m8 0h2',
+ grid:'M3 4h18v16H3zM3 9h18M3 14h18M9 9v11m6-11v11',
+ people:'M15 20v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2m6-10a3.5 3.5 0 1 1 .1 0M16 4a3.5 3.5 0 0 1 0 6m1 4q5 1 5 6',
+ cap:'M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7',
+ clock:'M12 3a9 9 0 1 1-.01 0M12 7v5l3 2',
+ bag:'M3 6h16v14H3zM3 6l14-3v3m4 5h-7v5h7zm-4 2.5h.2',
+ doc:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h6',
+ settings:'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h3m4 0h11M8 4h4v4H8zM14 10h4v4h-4zM6 16h4v4H6z',
+ plus:'M12 5v14M5 12h14',close:'M5 5l14 14M5 19L19 5',folder:'M2 6h8l2 2h10l-2 12H3zM3 11h18',
+ save:'M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8',
+ down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',up:'M12 16V4m-5 5 5-5 5 5M4 15v5h16v-5',
+ print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ search:'M10 3a7 7 0 1 1-.01 0M15 15l6 6',check:'M4 12l5 5L20 6',
+ chart:'M4 20V4m0 16h17M8 15l4-5 3 2 6-7M17 5h4v4',
+ shield:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-5',
+ undo:'M9 5L3 11l6 6M3 11h11q6 0 6 8',redo:'M15 5l6 6-6 6m6-6H10q-6 0-6 8',
+ copy:'M9 9h12v12H9zM15 6V3H3v12h3',paste:'M8 5H5v16h14V5h-3M8 3h8v4H8zM9 12h6m-6 4h4',
+ trash:'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 5v6m4-6v6',help:'M12 3a9 9 0 1 1-.01 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2m0 3h.01',
+ menu:'M3 5h18M3 12h18M3 19h18',arrow:'M5 12h14m-6-6 6 6-6 6',aUp:'M6 14l6-6 6 6',aDown:'M6 10l6 6 6-6',star:'M12 3l3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1z'
+};
+function icon(k){return k?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[k]+'"/></svg>':''}
+function btn(a,t='',i='',cl='',hint=''){return '<button type="button" class="'+cl+'" data-act="'+esc(a)+'" '+(hint?'title="'+esc(hint)+'" aria-label="'+esc(hint)+'"':'')+'>'+icon(i)+esc(t)+'</button>'}
+const opt=(obj,v)=>Object.entries(obj).map(([k,t])=>'<option value="'+esc(k)+'" '+(k===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('');
+const sum=a=>a.reduce((s,n)=>s+(Number(n)||0),0), range=n=>Array.from({length:n},(_,i)=>i);
+const types={sem:'Семестр',practice:'Практика',credit:'Зачёты',exam:'Экзамены',course:'Курсовые работы'};
+const plans={all:'Общий и ИУП',main:'Общий',individual:'ИУП'};
+const absLabels=['По болезни','По заявлению','Другая причина','Без уваж. причины'];
+const moneyLabels=['Академическая','Повышенная','По справке о госпомощи','Сирота · 1–4 курс','Сирота · 1–2 курс / родитель','Инвалидность'];
+const marks=['5','4','3','2','н/а','зач.','незач.','н/у'];
+const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const categories=['Международные','Всероссийские','Ведомственные','Региональные','Республиканские','Муниципальные'];
+const achievements=['Отличная учёба','Проекты',...categories.map(t=>'Олимпиады · '+t),'Патент','Свидетельство',...categories.map(t=>'Публикации · '+t),'Проведение мероприятий','Участие',...categories.map(t=>'Награды · '+t),'Публичное представление',...categories.map(t=>'Спорт · '+t),'Акции, статьи, стенды','Золотой знак ГТО'];
+const uid=()=>crypto.randomUUID?.()||'k'+Math.random().toString(36).slice(2);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+function blank(){
+ const year=+today().slice(0,4)-(+today().slice(5,7)<8?1:0);
+ return {format:'reports-study-group',version:1,demo:false,students:[],subjects:[],meta:{group:'',year:year+'-'+(year+1),term:+today().slice(5,7)<8?'2':'1',course:'1',specialty:'09.02.07 Информационные системы и программирование',college:'ГБПОУ Республики Марий Эл\n«Оршанский многопрофильный колледж им. И. К. Глушкова»',director:'',teacher:'',genitive:'',head:'',department:'Зав. отделением информационных систем',leader:'',date:today(),include:false,skipEmpty:true,manualPu:'',pages:'1',start:'',initial:'',left:'',came:'',clubs:'',sports:'',events:'',matches:'',praise:'',penalty:'',ideas:'',...Object.fromEntries([600,1100,1000,1100,1000,1000].map((v,i)=>['rate'+i,String(v)]))}};
+}
+function person(name,individual=false){return {id:uid(),name,individual,grades:{},hours:{},behavior:'',effort:'',money:{},ach:{},note:''}}
+function subject(name,type='sem',plan='all'){return {id:uid(),name,type,plan}}
+function example(){
+ const d=blank();d.demo=true;Object.assign(d.meta,{group:'2 ИС',course:'2',initial:'14',start:'12'});
+ const names=['Основы алгоритмизации','Компьютерные сети','Операционные системы','Иностранный язык','Физическая культура','Архитектура ЭВМ','Графический дизайн','Математика'];
+ d.subjects=[...names.map(n=>subject(n)),subject('Учебная практика','practice'),subject(names[4],'credit'),subject(names[3],'credit'),subject(names[0],'exam'),subject(names[1],'exam'),subject('Разработка интерфейса','course')];
+ d.students=['Алексеева Мария Игоревна','Белов Иван Олегович','Васильева Анна Петровна','Громов Илья Романович','Денисова Елена Олеговна','Егоров Артём Андреевич','Захарова Ольга Ильинична','Котов Дмитрий Сергеевич','Морозова Лидия Игоревна','Смирнов Павел Иванович','Волков Кирилл Олегович','Соколова Дарья Игоревна'].map((name,i)=>{
+  let s=person(name,i>=10);d.subjects.forEach((c,j)=>s.grades[c.id]=j===9?'зач.':i===1?'5':i===6&&j===3?'2':String((i===3||i===8||i===10?3:4)+(i*7+j*3+Math.floor(j/3))%(i===3||i===8||i===10?3:2)));
+  s.hours.base=[i*2,2*(i%3),0,i%4*4].map(String);s.effort=i%4>1?'4':'5';s.behavior='прим.';return s});
+ return d;
+}
+const storageKey='study.group.offline.v1';
+function validate(d){
+ if(d?.format!=='reports-study-group'||d.version!==1||!Array.isArray(d.students)||!Array.isArray(d.subjects)||!d.meta)throw Error('Это не проект «Ведомости» версии 1.');
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const check=(v,m)=>{if(!v)throw Error('Повреждены данные проекта. '+m)};
+ if(d.meta.skipEmpty==null)d.meta.skipEmpty=true;
+ if(d.meta.manualPu==null)d.meta.manualPu='';
+ check(/^([0-9]{1,2}|100)?$/.test(d.meta.manualPu),'ПУ');
+ for(let [k,v] of Object.entries(blank().meta))check(typeof d.meta[k]===typeof v,k);
+ check(['1','2'].includes(d.meta.pages)&&['1','2'].includes(d.meta.term),'Параметры печати и семестра');
+ for(let arr of [d.subjects,d.students]){
+  check(new Set(arr.map(x=>x.id)).size===arr.length,'Повтор идентификатора');
+  arr.forEach(x=>check(/^[a-zA-Z0-9-]{5,80}$/.test(x.id)&&typeof x.name==='string'&&x.name.trim(),'Наименование'));
+ }
+ for(let c of d.subjects)check(Object.hasOwn(types,c.type)&&Object.hasOwn(plans,c.plan),'Учебный план');
+ for(let s of d.students){
+  check(typeof s.individual==='boolean'&&typeof s.behavior==='string'&&typeof s.effort==='string'&&typeof s.note==='string'&&[s.grades,s.money,s.hours,s.ach].every(obj),'Строка студента');
+  check(Object.values(s.grades).every(g=>[...marks,'','—'].includes(g))&&Object.values(s.hours).every(a=>Array.isArray(a)&&a.length===4&&a.every(v=>/^\d{0,6}$/.test(v)))&&[...Object.values(s.money),...Object.values(s.ach)].every(v=>typeof v==='string'&&/^\d{0,8}([.]\d{1,2})?$/.test(v)),'Оценки, пропуски или суммы');
+ }
+ return d;
+}
+let P,storageOK=true;
+try{let raw=localStorage.getItem(storageKey);if(raw)P=validate(JSON.parse(raw))}catch{storageOK=false}
+if(!P)P=example();
+let page='grades',view='sem',query='',filter='all',period='base',doc='summary',historyBack=[],historyNext=[],dialogAction=null,gridCols=[],gridRows=[],selection=null,drag=false,dirty=false;
+const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Данные отчёта','doc'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
+const titleMap={grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
+function notify(t){el('toast').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el('toast').textContent='',4500)}
+function modal(title,body,action,accept='Применить'){
+ let m=el('modal');dialogAction=action;
+ m.innerHTML='<div class="between head"><h2>'+esc(title)+'</h2>'+btn('close','','close','flat','Закрыть')+'</div><div class="body">'+body+'<p class="bad" role="alert" id="err"></p></div>'+(action?'<div class="end">'+btn('close','Отмена')+btn('accept',accept,'','primary')+'</div>':'');
+ if(!m.open)m.showModal();m.scrollTop=0;
+}
+function closeModal(){el('modal').close();dialogAction=null}
+function fail(e){let text=e.message||String(e);if(el('modal').open)el('err').textContent=text;else notify(text)}
+function ask(title,body,fn,label){modal(title,'<p>'+esc(body)+'</p>',()=>{closeModal();fn()},label)}
+function remember(){historyBack.push(JSON.stringify(P));if(historyBack.length>45)historyBack.shift();historyNext=[]}
+function save(){
+ dirty=true;
+ try{localStorage.setItem(storageKey,JSON.stringify(P));storageOK=true}catch{storageOK=false}
+ updateState();
+}
+function updateState(){
+ if(el('status'))el('status').innerHTML=storageOK?(dirty?'Черновик сохранён':'Локальный проект'):'Нет автосохранения';
+ for(const [a,arr] of [['undo',historyBack],['redo',historyNext]]){const b=$('[data-act="'+a+'"]');if(b)b.disabled=!arr.length}
+}
+function change(fn,refresh=true){remember();fn();save();if(refresh)render()}
+function replaceProject(d,dest='grades'){validate(d);change(()=>{P=d;page=dest;query='';filter='all';period='base';view='sem';doc='summary'})}
+function back(next){let a=next?historyNext:historyBack,b=next?historyBack:historyNext;if(!a.length)return;b.push(JSON.stringify(P));P=JSON.parse(a.pop());save();render()}
+const plainName=s=>s.name.split(/\s+/).slice(0,2).join(' ');
+const ordered=()=>[...P.students.filter(s=>!s.individual),...P.students.filter(s=>s.individual)];
+const counted=()=>ordered().filter(s=>!s.individual||P.meta.include);
+const courseList=(part='all')=>Object.keys(types).flatMap(t=>P.subjects.filter(c=>c.type===t&&(part==='all'||(part==='sem'?t==='sem':t!=='sem'))));
+const applies=(s,c)=>c.plan==='all'||(c.plan==='individual')===s.individual;
+const grade=(s,c)=>applies(s,c)?s.grades[c.id]||'':'—';
+const hour=(s,i)=>sum(Object.values(s.hours).map(a=>a[i]));
+const hours=s=>range(4).map(i=>hour(s,i));
+function unusedColumn(c,s){
+ return P.meta.skipEmpty&&!P.students.some(other=>other.individual===s.individual&&applies(other,c)&&other.grades[c.id]&&other.grades[c.id]!=='—');
+}
+function score(s,part='all'){
+ const cs=courseList(part),g=cs.map(c=>grade(s,c)).filter(v=>v!=='—');
+ const n=marks.map(v=>g.filter(x=>x===v).length);
+ const bad=n[3]+n[4]+n[6],missing=g.filter(x=>!x).length;
+ const pending=missing?cs.filter(c=>!grade(s,c)&&!unusedColumn(c,s)).length:0;
+ const pass=g.length>missing&&!bad&&!pending&&!n[7],good=pass&&!n[2],fine=good&&!n[1]&&n[0]>0;
+ return {g,n,bad,missing,pending,pass,good,fine,subjects:values=>cs.filter(c=>values.includes(grade(s,c))&&(grade(s,c)!==''||!unusedColumn(c,s))).map(c=>c.name)};
+}
+function stats(part='all'){
+ const all=counted().map(s=>score(s,part)).filter(x=>x.g.length);
+ const n=marks.map((v,i)=>sum(all.map(x=>x.n[i])));
+ const pct=(a,b)=>b?Math.round(a*100/b)+'%':'—';
+ const eligible=all.filter(x=>x.g.length>x.missing||x.pending),calcPu=pct(eligible.filter(x=>x.pass).length,eligible.length);
+ return {n,calcPu,pu:part==='all'&&P.meta.manualPu!==''?P.meta.manualPu+'%':calcPu,kpu:pct(eligible.filter(x=>x.good).length,eligible.length),vpu:pct(n[0]+n[1],sum(n.slice(0,5))),missing:sum(all.map(x=>x.missing)),bad:sum(all.map(x=>x.bad))};
+}
+const group=()=>P.meta.group||'Новая группа',term=()=>P.meta.term==='2'?'II':'I';
+const periodText=()=>term()+' семестр · '+P.meta.year;
+function summaryCards(){
+ const st=stats(),iu=P.students.filter(s=>s.individual).length;
+ return [['people',P.students.length,'Студенты'+(iu?' · ИУП '+iu:'')],['chart',st.pu,'Успеваемость · ПУ'],['cap',st.kpu,'Качество · КПУ'],['clock',sum(counted().map(s=>sum(hours(s))))+' ч','Пропуски']].map(([i,v,t])=>'<div class="stat box"><i>'+icon(i)+'</i><div><span>'+t+'</span><b>'+v+'</b></div></div>').join('')
+}
+function render(){
+ el('side').classList.remove('show');$('.shade')?.remove();
+ el('side').innerHTML='<div class="brand"><div class="logo">'+icon('book')+'</div>Ведомости</div>'+Object.entries(menu).map(([k,[t,i]])=>((k==='grades'||k==='money'||k==='settings')?'<div class="section">'+({grades:'Учебная группа',money:'Отчётность',settings:'Проект'})[k]+'</div>':'')+btn('nav:'+k,t,i,k===page?'active':'')).join('')+'<div class="foot">'+btn('help','Как работать','help')+'<div class="local">'+icon('shield')+'Работа без интернета</div></div>';
+ el('top').innerHTML='<div class="row">'+btn('menu','','menu','flat','Меню')+'<strong>'+esc(group())+'</strong>'+(P.demo?'<span class="pill demo">Пример</span>':'')+'<span class="muted hide-sm">'+esc(periodText())+'</span></div><div class="actions"><small class="hide-sm" id="status"></small>'+btn('new','Создать','plus','flat')+btn('open','Открыть','folder')+btn('save','Сохранить проект','save','primary')+'</div>';
+ let extra=page==='grades'?btn('import','Импорт','up')+btn('nav:docs','Печать и экспорт','print','primary'):page==='students'?btn('pasteNames','Вставить список','paste')+btn('addPerson','Добавить студента','plus','primary'):page==='subjects'?btn('subExport','Скачать план','down')+btn('subImport','Загрузить','up')+btn('pasteSubjects','Вставить','paste')+btn('addSubject','Добавить','plus','primary'):page==='docs'?btn('bundle','Все документы ZIP','down','primary'):page==='report'?btn('reportDoc','К отчёту','arrow','primary'):page==='settings'?btn('demo','Открыть пример','book'):btn('import','Импорт','up');
+ let desc={grades:P.demo?'Учебный пример. Создайте проект или импортируйте свою ведомость.':'Оценки за семестр, промежуточную аттестацию и курсовые работы',students:'Общий и индивидуальный планы · ФИО в порядке печати',subjects:'Каждая строка задаёт отдельный столбец для оценки.',attendance:'Суммы за семестр складываются из начальных часов и данных по месяцам.',report:'Списки и показатели рассчитываются по ведомости. Здесь заполните текстовые разделы.',money:'Суммы в рублях. Пустая ячейка означает отсутствие выплаты.',activity:'Укажите количество достижений по каждой категории.',settings:'Реквизиты для всех документов и правила подсчёта.',docs:'Проверьте данные в макете перед выгрузкой.'};
+ el('main').innerHTML='<div class="between title"><div><h1>'+titleMap[page]+'</h1><p>'+desc[page]+'</p></div><div class="actions">'+extra+'</div></div>'+(!storageOK?'<div class="notice warn">Локальный черновик недоступен. Сохраните проект в файл.</div>':'')+'<section id="content"></section>';
+ selection=null;
+ if(['grades','students','attendance','money','activity'].includes(page))showGrid();
+ else if(page==='subjects')showSubjects();
+ else if(page==='docs')showDocs();
+ else showForm();
+ updateState();
+}
+function field(key,label,type='text',wide=false){
+ const v=P.meta[key],a=' data-meta="'+key+'"';
+ if(type==='check')return '<label class="row"><input type="checkbox" '+a+(v?' checked':'')+'>'+label+'</label>';
+ return '<label class="field '+(wide?'wide':'')+'">'+label+(type==='area'?'<textarea'+a+'>'+esc(v)+'</textarea>':typeof type==='object'?'<select'+a+'>'+opt(type,v)+'</select>':'<input type="'+type+'" '+a+' value="'+esc(v)+'" '+(type==='number'?'min="0"':'')+'>')+'</label>';
+}
+const fields=(title,...args)=>'<div class="box pad"><h2>'+title+'</h2><div class="fields">'+args.map(v=>field(...v)).join('')+'</div></div>';
+function showForm(){
+ el('content').innerHTML=page==='settings'?
+ fields('Группа и период',['group','Группа'],['course','Курс','number'],['year','Учебный год'],['term','Семестр',{1:'I',2:'II'}],['specialty','Код и название специальности','text',true],['college','Учебное заведение','area',true])+
+ fields('Подписи и дата',['director','Директор'],['teacher','Классный руководитель'],['genitive','Руководитель в родительном падеже'],['department','Должность заведующего'],['head','Заведующий отделением'],['leader','Староста'],['date','Дата составления','date'])+
+ '<div class="box pad stack"><h2>Показатели и печать</h2>'+field('include','Учитывать ИУП в общих показателях, итогах пропусков и отчёте','check')+field('pages','Сводная ведомость',{'1':'1 лист А4 · альбомный','2':'2 листа А4 · книжные, для склейки'})+field('skipEmpty','Пропускать целиком пустые дисциплины отдельно для общего плана и ИУП','check')+field('manualPu','Общий ПУ вручную, % · оставьте пустым для автоматического расчёта','number')+'<small>ПУ — доля успевающих. КПУ — доля успевающих без троек. ВПУ — доля четвёрок и пятёрок среди оценок 2–5 и н/а. Зачёты в ВПУ не входят. Пропуск в частично заполненном столбце оставляет результат незавершённым. Прочерк исключает дисциплину.</small></div>'+
+ fields('Размеры стипендий, ₽',...moneyLabels.map((t,i)=>['rate'+i,t,'number'])):
+ fields('Движение студентов · на конец семестра '+P.students.length,['initial','На начало обучения','number'],['start','На начало семестра','number'],['left','Выбыли · ФИО, номер и дата приказа','area',true],['came','Прибыли · ФИО, номер и дата приказа','area',true])+
+ fields('Внеурочная работа',['clubs','Кружки','area'],['sports','Секции','area'],['events','ОКМ · название и число участников','area',true],['matches','Спортивные мероприятия','area',true])+
+ fields('Поощрения и предложения',['praise','Поощрения','area'],['penalty','Наказания','area'],['ideas','Предложения по организации работы','area',true]);
+}
+function showSubjects(){
+ el('content').innerHTML='<div class="box pad"><div class="between"><h2>Дисциплины и курсовые · '+P.subjects.length+'</h2>'+btn('subTemplate','Шаблон XLSX','down','light')+'</div><p class="muted">Если по предмету нужны и семестровая оценка, и экзамен, создайте две строки. Значок копирования добавляет вторую строку без оценок.</p>'+
+ courseList().map((c,i)=>'<div class="subject" data-sub="'+c.id+'"><small>'+(i+1)+'</small><input aria-label="Название" data-prop="name" value="'+esc(c.name)+'"><select aria-label="Вид контроля" data-prop="type">'+opt(types,c.type)+'</select><select aria-label="План" data-prop="plan">'+opt(plans,c.plan)+'</select><div class="actions">'+[['upSub','aUp','Выше'],['downSub','aDown','Ниже'],['cloneSub','copy','Дублировать'],['delSub','trash','Удалить']].map(([a,k,t])=>btn(a+':'+c.id,'',k,'flat',t)).join('')+'</div></div>').join('')+'<hr>'+btn('addSubject','Добавить дисциплину','plus','light')+'</div>';
+}
+const cdef=(key,title,kind,width=90,section='',extra={})=>({key,title,kind,width,section,...extra});
+function columns(){
+ const a=[];
+ if(page==='grades'){
+  for(let c of courseList(view))a.push(cdef(c.id,c.name,'grade',view==='all'?96:115,types[c.type],{c}));
+  for(let j=0;j<5;j++)a.push(cdef(j,marks[j],'count',44,'Количество оценок'));
+ }else if(page==='students'){
+  a.push(cdef('individual','Учебный план','plan',127),cdef('note','Примечание','text',210),cdef('tools','Действия','tools',152));
+ }else if(page==='attendance'){
+  for(let i=0;i<4;i++)a.push(cdef(i,absLabels[i],'hour',90,period==='base'?'Начальные часы':months[period]));
+  a.push(cdef('total','Всего часов','total',80,'За семестр'),cdef('behavior','Поведение','behavior',105),cdef('effort','Прилежание','effort',98));
+ }else if(page==='money'){
+  moneyLabels.forEach((v,i)=>a.push(cdef(i,v,'money',105,i<2?'Академическая':'Социальная')));
+ }else achievements.forEach((t,i)=>a.push(cdef(i,t,'ach',106,i<8?'Учебные':i<16?'Научные':i<18?'Общественные':i<25?'Творческие':'Спортивные')));
+ return a;
+}
+function showGrid(){
+ let attendance=page==='attendance',students=page==='students';
+ let pre=page==='grades'?'<div class="stats" id="stats">'+summaryCards()+'</div>':page==='money'?'<div class="between notice"><div>Предложение для полностью заполненных строк без троек и задолженностей.<br>Повышенную и социальную укажите вручную. Проверьте назначения.</div>'+btn('suggest','Предложить по оценкам','star')+'</div>':attendance?'<div class="notice">После импорта часы находятся в «Начальных часах». При помесячном вводе укажите только дополнительные часы.</div>':'';
+ let bar=page==='grades'?'<div class="tabs">'+Object.entries({sem:'Семестр',att:'Аттестация и курсовые',all:'Все оценки'}).map(([k,t])=>btn('view:'+k,t+' · '+courseList(k).length,'',view===k?'active':'')).join('')+'</div>':'';
+ el('content').innerHTML=pre+'<div class="box">'+bar+'<div class="between tools"><div class="actions"><label class="find">'+icon('search')+'<input id="query" placeholder="Поиск по ФИО" value="'+esc(query)+'"></label><select id="filter" aria-label="Фильтр">'+opt({all:'Все студенты',main:'Общий план',individual:'ИУП',debt:'С долгами',empty:'Без части оценок'},filter)+'</select>'+(attendance?'<select id="period" aria-label="Период">'+opt({base:'Начальные часы',...months},period)+'</select>':'')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить · Ctrl+Z')+btn('redo','','redo','flat','Повторить · Ctrl+Y')+btn('copy','Копировать','copy')+btn('paste','Вставить','paste')+(students?btn('sort','А–Я'):attendance?btn('effort','Прилежание'):btn('fill','Заполнить'))+'</div></div><div class="scroll '+(page==='grades'?'':'tall')+'" id="scroll"></div><div id="bottom" class="between bottom"></div></div><div id="hint"></div>';
+ drawTable();
+}
+function value(s,c){
+ switch(c.kind){
+ case 'grade':return grade(s,c.c);
+ case 'count':return String(score(s,view).n[c.key]);
+ case 'hour':return s.hours[period]?.[c.key]??'';
+ case 'total':return String(sum(hours(s)));
+ case 'money':case 'ach':return s[c.kind][c.key]||'';
+ case 'plan':return s.individual?'ИУП':'Общий';
+ default:return s[c.key]||'';
+ }
+}
+function cellClass(v,c){return c.kind==='grade'||c.kind==='effort'?(['2','3','4','5'].includes(v)?'g'+v:['н/а','н/у','незач.'].includes(v)?'na':v==='зач.'?'g5':''):''}
+function editable(s,c){return !!c&&!['count','total','tools'].includes(c.kind)&&(c.kind!=='grade'||applies(s,c.c))}
+function drawTable(keep=false){
+ const wrap=el('scroll'),pos=[wrap.scrollLeft,wrap.scrollTop];selection=null;
+ gridCols=columns();
+ gridRows=ordered().filter(s=>s.name.toLowerCase().includes(query.toLowerCase())&&(filter==='all'||(filter==='main'?!s.individual:filter==='individual'?s.individual:filter==='debt'?score(s).bad:score(s).missing)));
+ if(!P.students.length||!gridRows.length||page==='grades'&&!courseList(view).length){
+  let none=!P.students.length,miss=!gridRows.length;
+  wrap.innerHTML='<div class="empty"><div class="tile">'+icon(none?'people':'book')+'</div><h2>'+(none?'Добавьте студентов':miss?'Совпадений нет':'Нет дисциплин в этом разделе')+'</h2><p>'+(none?'Вставьте имена из Excel или загрузите готовую сводную ведомость.':miss?'Сбросьте поиск и фильтр.':'Настройте предметы и виды контроля в учебном плане.')+'</p><div class="actions">'+(none?btn('pasteNames','Вставить список','paste','primary')+btn('import','Импорт','up'):miss?btn('reset','Сбросить'):btn('nav:subjects','Учебный план','book','primary'))+'</div></div>';el('bottom').innerHTML='';el('hint').innerHTML='';return;
+ }
+ const nested=gridCols.some(c=>c.section),sections=[];
+ for(let c of gridCols){let g=sections.at(-1);if(g&&g.t===c.section)g.n++;else sections.push({t:c.section,n:1})}
+ let span=nested?' rowspan="2"':'';
+ let table='<table class="grid" style="min-width:calc(var(--name) + '+(44+sum(gridCols.map(c=>c.width)))+'px)"><colgroup><col style="width:44px"><col style="width:var(--name)">'+gridCols.map(c=>'<col style="width:'+c.width+'px">').join('')+'</colgroup><thead><tr><th'+span+'>№</th><th'+span+'>ФИО студента</th>'+(nested?sections.map((g,i)=>'<th colspan="'+g.n+'" class="section '+(i%2?'alt':'')+'">'+esc(g.t)+'</th>').join('')+'</tr><tr>':'')+gridCols.map(c=>'<th title="'+esc(c.title)+'"><div>'+esc(c.title)+'</div></th>').join('')+'</tr></thead><tbody>';
+ let numbers=[0,0];
+ gridRows.forEach((s,r)=>{
+  if(s.individual&&!gridRows[r-1]?.individual)table+='<tr class="split"><td colspan="'+(gridCols.length+2)+'"><span>Индивидуальный учебный план · '+(P.meta.include?'включён в итоги':'вне итогов')+'</span></td></tr>';
+  table+='<tr><td>'+(++numbers[+s.individual])+'</td><td class="name" title="'+esc(s.name)+'">'+esc(s.name)+'</td>';
+  gridCols.forEach((c,j)=>{
+   const v=value(s,c), edit=editable(s,c);
+   table+='<td data-pos="'+r+','+j+'" class="'+(edit?'edit':v==='—'?'placeholder':'result')+'">'+(c.kind==='tools'?[['upStudent','aUp','Выше'],['downStudent','aDown','Ниже'],['editStudent','settings','Изменить ФИО'],['delStudent','trash','Удалить']].map(([a,i,t])=>btn(a+':'+s.id,'',i,'flat',t)).join(''):edit?'<input '+(c.kind==='plan'?'list="choosePlan" ':c.kind==='behavior'?'list="chooseBehavior" ':'')+'aria-label="'+esc(s.name+' · '+c.title)+'" title="'+esc(c.title)+'" autocomplete="off" class="'+(c.kind==='text'?'left':cellClass(v,c))+'" value="'+esc(v)+'" '+(['hour','effort','ach','money'].includes(c.kind)?'inputmode="decimal"':'')+'>':esc(v))+'</td>';
+  });table+='</tr>';
+ });
+ wrap.innerHTML=table+'</tbody></table>';
+ if(keep)wrap.scrollTo(...pos);
+ updateBottom();
+}
+function updateBottom(){
+ let st=stats(),g=page==='grades';
+ if(g)el('stats').innerHTML=summaryCards();
+ el('bottom').innerHTML='<span>Строк '+gridRows.length+' из '+P.students.length+' · ИУП '+P.students.filter(s=>s.individual).length+'</span><span id="selInfo"></span>'+(g?'<span>ВПУ '+st.vpu+' · Пустых оценок '+st.missing+' · Долгов '+st.bad+'</span>':'');
+ el('hint').innerHTML=(P.meta.manualPu!==''?'<p class="notice warn">Общий ПУ задан вручную — '+esc(P.meta.manualPu)+'%. По оценкам — '+st.calcPu+'. Изменить можно в настройках.</p>':'')+'<div class="between muted tiny"><span>'+(g?'Оценки 2–5, зач., незач., н/а, н/у (уваж.), — (не изучает). ':'')+'Выделите блок мышью или Shift + стрелки. Ctrl+C и Ctrl+V работают с Excel.</span>'+field('include','Учитывать ИУП в итогах','check')+'</div>';
+}
+function norm(t){return String(t??'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.\s]/g,'')}
+function normalize(v,kind){
+ const t=String(v??'').trim(),n=norm(t);if(!t)return '';
+ if(kind==='grade'){
+  if(/^[2345]$/.test(t))return t;
+  if(['з','зач','зачет','зачтено','+'].includes(n))return 'зач.';
+  if(['нз','н/з','незач','незачет','незачтено'].includes(n))return 'незач.';
+  if(['на','н/а','неат','неатт','неаттестован'].includes(n))return 'н/а';
+  if(['ну','н/у','ну/п','н/аув','н/а(ув)'].includes(n))return 'н/у';
+  if(['-','–','—','осв'].includes(n))return '—';
+ }else if(kind==='plan'){
+  if(['иуп','1','инд','индивидуальный'].includes(n))return 'ИУП';
+  if(['0','общий','обычный','оуп'].includes(n))return 'Общий';
+ }else if(kind==='behavior'){
+  if(['прим','примерное','п'].includes(n))return 'прим.';
+  if(['удовл','удов','удовлетворительное','у'].includes(n))return 'удовл.';
+  if(['неуд','неудовл','неудовлетворительное','н'].includes(n))return 'неудовл.';
+ }else if(kind==='effort'){if(/^[2-5]$/.test(t))return t}
+ else if(kind==='hour'||kind==='ach'){if(/^\d{1,6}$/.test(t))return String(+t)}
+ else if(kind==='money'){if(/^\d{1,8}([.,]\d{1,2})?$/.test(t))return String(+t.replace(',','.'))}
+ else return t;
+ throw Error('Недопустимое значение «'+t.slice(0,40)+'».');
+}
+function put(s,c,v){
+ if(c.kind==='grade')s.grades[c.key]=v;
+ else if(c.kind==='hour')(s.hours[period]??=['','','',''])[c.key]=v;
+ else if(c.kind==='money'||c.kind==='ach')s[c.kind][c.key]=v;
+ else if(c.kind==='plan')s.individual=v==='ИУП';
+ else s[c.key]=v;
+}
+const coords=td=>td.dataset.pos.split(',').map(Number);
+const at=(r,j)=>$('[data-pos="'+r+','+j+'"]');
+const bounds=()=>selection?[Math.min(selection[0],selection[2]),Math.min(selection[1],selection[3]),Math.max(selection[0],selection[2]),Math.max(selection[1],selection[3])]:[0,0,0,0];
+function selectCell(r,j,extend=false){
+ if(!at(r,j))return;
+ selection=extend&&selection?[selection[0],selection[1],r,j]:[r,j,r,j];
+ const [y,x,b,a]=bounds();
+ $$('.grid .chosen').forEach(td=>td.classList.remove('chosen'));
+ for(let i=y;i<=b;i++)for(let k=x;k<=a;k++)at(i,k)?.classList.add('chosen');
+ el('selInfo').textContent=(y===b&&x===a)?gridCols[x].title:'Выделено '+(b-y+1)+' × '+(a-x+1);
+}
+function refreshCells(){
+ $$('.grid td[data-pos]').forEach(td=>{
+  let [r,j]=coords(td),c=gridCols[j],v=value(gridRows[r],c),input=td.querySelector('input');
+  if(input){input.value=v;input.className=c.kind==='text'?'left':cellClass(v,c)}
+  else if(c.kind!=='tools')td.textContent=v;
+ });updateBottom();
+}
+function applyBlock(data,fill=false){
+ if(!gridRows.length||!at(0,0))throw Error('Сначала добавьте строки и дисциплины.');
+ const [r,j,b,a]=bounds(),changes=[];
+ if(fill||data.length===1&&data[0].length===1&&(a>j||b>r))data=range(b-r+1).map(()=>range(a-j+1).map(()=>data[0][0]));
+ data.forEach((line,i)=>line.forEach((v,k)=>{
+  let s=gridRows[r+i],c=gridCols[j+k];
+  if(!s||!c)throw Error('Диапазон выходит за границы таблицы. Проверьте начальную ячейку.');
+  if(!editable(s,c)){if(!v||fill||String(v)===value(s,c))return;throw Error('Столбец «'+c.title+'» недоступен для этой строки.')}
+  try{const t=normalize(v,c.kind);if(t!==value(s,c))changes.push([s,c,t])}catch(e){throw Error('Строка '+(r+i+1)+', '+c.title+'. '+e.message)}
+ }));
+ if(!changes.length)return;
+ remember();for(let x of changes)put(...x);save();
+ if(changes.some(x=>x[1].kind==='plan'))drawTable(true);else{refreshCells();selectCell(r,j);selectCell(r+data.length-1,j+Math.max(...data.map(x=>x.length))-1,true)}
+ notify('Изменено ячеек — '+changes.length);
+}
+function clipText(){
+ let [r,j,b,a]=bounds(),whole=!selection;
+ if(whole){b=gridRows.length-1;a=gridCols.length-1}
+ const ids=range(a-j+1).map(i=>j+i).filter(i=>gridCols[i].kind!=='tools');
+ return gridRows.slice(r,b+1).map(s=>[...(whole?[s.name]:[]),...ids.map(i=>value(s,gridCols[i]))].join('\t')).join('\n');
+}
+function parseText(text){
+ text=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+ let first=text.split('\n')[0],sep=first.includes('\t')?'\t':first.includes(';')?';':first.includes(',')?',':'\t';
+ let rows=[],line=[],s='',q=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(c==='"'&&(q||s==='')){if(q&&text[i+1]==='"'){s+='"';i++}else q=!q}
+  else if(!q&&(c===sep||c==='\n')){line.push(s.trim());s='';if(c==='\n'){rows.push(line);line=[]}}
+  else s+=c;
+ }
+ if(q)throw Error('Незакрытые кавычки.');
+ line.push(s.trim());rows.push(line);return rows;
+}
+function pasteDialog(kind){
+ let names=kind==='names',subjects=kind==='subjects';
+ let tip=names?'По одному ФИО в строке. Можно вставить столбцы «№», «ФИО», «План» или список без номера. Для индивидуального плана укажите ИУП во втором столбце.':subjects?'Столбцы из Excel — название, вид контроля, план. Поддерживаются семестр, практика, зачёт, экзамен, курсовая работа. Можно вставить только названия.':'Вставьте прямоугольный блок из Excel. Начало — выделенная ячейка или первая строка. Пустые ячейки очищают значения.';
+ modal(names?'Добавить список студентов':subjects?'Добавить дисциплины':'Вставить данные','<p>'+tip+'</p><textarea id="bulk" rows="9" placeholder="Ctrl + V"></textarea>'+(subjects?'<label class="field">Вид по умолчанию<select id="defaultType">'+opt(types,'sem')+'</select></label>':names?'<label><input id="defaultPlan" type="checkbox">По умолчанию ИУП</label>':''),()=>{
+  if(!el('bulk').value.trim())throw Error('Вставьте данные.');
+  let rows=parseText(el('bulk').value);
+  if(names||subjects)addRows(rows,subjects,subjects?el('defaultType').value:el('defaultPlan').checked);
+  else applyBlock(rows);
+  closeModal();
+ });el('bulk').focus();
+}
+function typeOf(t){
+ let k=norm(t);
+ if(k.includes('курс')||k==='кр')return 'course';if(k.includes('практ'))return 'practice';if(k.includes('зач'))return 'credit';if(k.includes('экз'))return 'exam';if(k.includes('сем'))return 'sem';if(Object.hasOwn(types,k))return k;
+ throw Error('Неизвестный вид контроля «'+t+'».');
+}
+function readPlan(v){if(!v||['all','общийииуп','все','оба'].includes(norm(v)))return 'all';if(Object.hasOwn(plans,v))return v;return normalize(v,'plan')==='ИУП'?'individual':'main'}
+function importRows(rows,subs,def){
+ const arr=[];
+ for(let row of rows){
+  let a=Array.from(row,v=>String(v??'').trim());
+  if(/^\d+[.)]?$/.test(a[0])&&a[1])a.shift();
+  const [name,t,p]=a;
+  if(!name||/^(фио(студента)?|№.*|название(дисциплины)?|дисциплина|предмет|наименование)$/.test(norm(name)))continue;
+  if(subs)arr.push(subject(name,t?typeOf(t):def,readPlan(p)));
+  else arr.push(person(name,t?normalize(t,'plan')==='ИУП':!!def));
+ }if(!arr.length)throw Error('Нет строк для добавления.');return arr;
+}
+function addRows(rows,subs,def){
+ const arr=importRows(rows,subs,def),current=subs?P.subjects:P.students;
+ const keys=new Set(current.map(x=>norm(x.name)+(subs?x.type+x.plan:'')));
+ const unique=arr.filter(x=>{let k=norm(x.name)+(subs?x.type+x.plan:'');if(keys.has(k))return false;keys.add(k);return true});
+ if(!unique.length)throw Error('Эти строки уже есть в проекте.');
+ change(()=>{current.push(...unique);filter='all';query=''});notify('Добавлено '+unique.length+' · Пропущено повторов '+(arr.length-unique.length));
+}
+// Формат ZIP. Запись без сжатия, чтение Deflate средствами браузера.
+const encoder=new TextEncoder(),decoder=new TextDecoder();
+const crcTable=range(256).map(n=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function crc(a){let c=-1;for(let v of a)c=c>>>8^crcTable[(c^v)&255];return (c^-1)>>>0}
+function zip(files,mime='application/zip'){
+ const parts=[],central=[];let off=0,cd=0;
+ function header(n){let a=new Uint8Array(n),v=new DataView(a.buffer);return [a,(p,x)=>v.setUint16(p,x,true),(p,x)=>v.setUint32(p,x,true)]}
+ for(let [path,raw] of Object.entries(files)){
+  let name=encoder.encode(path),a=typeof raw==='string'?encoder.encode(raw):raw;
+  const [h,w,d]=header(30);d(0,0x04034b50);w(4,20);w(6,2048);w(12,33);d(14,crc(a));d(18,a.length);d(22,a.length);w(26,name.length);
+  const [b,u,t]=header(46);t(0,0x02014b50);u(4,20);b.set(h.slice(4),6);t(42,off);
+  parts.push(h,name,a);central.push(b,name);off+=30+name.length+a.length;cd+=46+name.length;
+ }
+ let [end,w,d]=header(22);d(0,0x06054b50);w(8,central.length/2);w(10,central.length/2);d(12,cd);d(16,off);
+ return new Blob([...parts,...central,end],{type:mime});
+}
+async function unzip(buffer){
+ let v=new DataView(buffer),a=new Uint8Array(buffer),u=p=>v.getUint16(p,true),d=p=>v.getUint32(p,true),pos=a.length-22;
+ while(pos>=0&&pos>=a.length-65557&&d(pos)!==0x06054b50)pos--;
+ if(pos<0||d(pos)!==0x06054b50)throw Error('Файл не является книгой XLSX или XLSM.');
+ let n=u(pos+10),p=d(pos+16),files=new Map(),total=0;
+ for(let i=0;i<n;i++){
+  if(d(p)!==0x02014b50)throw Error('Повреждён архив.');
+  let name=decoder.decode(a.slice(p+46,p+46+u(p+28))),l=d(p+42),start=l+30+u(l+26)+u(l+28),size=d(p+24),method=u(p+10),check=d(p+16),raw=a.slice(start,start+d(p+20));
+  p+=46+u(p+28)+u(p+30)+u(p+32);
+  if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
+  if((total+=size)>48e6||![0,8].includes(method))throw Error('Книга слишком велика или использует неподдерживаемое сжатие.');
+  if(method===8){
+   let reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),out=new Uint8Array(size),o=0;
+   for(;;){let x=await reader.read();if(x.done)break;if(o+x.value.length>size){reader.cancel();throw Error('Ошибка размера листа.')}out.set(x.value,o);o+=x.value.length}
+   raw=out;
+  }
+  if(raw.length!==size||crc(raw)!==check)throw Error('Повреждены данные книги.');
+  let xml=decoder.decode(raw);if(/<!DOCTYPE/i.test(xml))throw Error('Недопустимый XML.');
+  files.set(name,new DOMParser().parseFromString(xml,'application/xml'));
+ }
+ return files;
+}
+function col(i){let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode((i-1)%26+65)+s;return s}
+function idx(a){let i=0;for(let ch of a.replace(/[^A-Z]/g,''))i=i*26+ch.charCodeAt(0)-64;return i-1}
+async function readWorkbook(buffer){
+ const files=await unzip(buffer),all=(x,k)=>Array.from(x?.getElementsByTagNameNS('*',k)||[]),get=(x,k)=>x.getAttribute(k),strings=all(files.get('xl/sharedStrings.xml'),'si').map(si=>all(si,'t').map(t=>t.textContent).join(''));
+ let rel=Object.fromEntries(all(files.get('xl/_rels/workbook.xml.rels'),'Relationship').map(r=>[get(r,'Id'),get(r,'Target')]));
+ let sheets=[];
+ for(let sh of all(files.get('xl/workbook.xml'),'sheet')){
+  let target=rel[get(sh,'r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')];
+  let xml=target&&files.get(target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,''));
+  if(!xml)continue;
+  let rows=[];
+  for(let c of all(xml,'c')){
+   const ref=get(c,'r'),type=get(c,'t'),r=parseInt(ref.replace(/^\D+/,''))-1,j=idx(ref);
+   let v=type==='inlineStr'?all(c,'t').map(t=>t.textContent).join(''):all(c,'v')[0]?.textContent;
+   if(type==='s')v=strings[+v];
+   if(v==null||v==='')continue;
+   if(r>15000||j>1500)throw Error('Слишком много строк или столбцов в книге.');
+   (rows[r]??=[])[j]=String(v).trim();
+  }
+  sheets.push({name:get(sh,'name'),rows:Array.from(rows,r=>r||[])});
+ }
+ if(!sheets.length)throw Error('Нет доступных листов.');return sheets;
+}
+function fromSummary(rows,filename=''){
+ const h=rows.findIndex(a=>a.some(x=>norm(x).includes('семестровыеоценки'))||a.some(x=>norm(x)==='поведение')&&a.some(x=>norm(x)==='фио'));
+ if(h<0)return null;
+ const top=rows[h],sub=rows[h+1],names=rows[h+2];
+ const end=top.findIndex(v=>norm(v)==='поведение');
+ if(end<2||!sub||!names)throw Error('Не распознана шапка сводной ведомости.');
+ let d=blank(),mapping=[],kind='sem',exam=false;
+ for(let j=2;j<end;j++){
+  const t=norm(top[j]),key=norm(sub[j]);
+  if(t.includes('промежут'))exam=true;
+  if(t.includes('курс'))kind='course';
+  else if(key&&exam)kind=typeOf(key);
+  let title=names[j]||(t.includes('курс')?'Курсовая работа':'');
+  if(!title)continue;
+  const c=subject(title,kind);
+  mapping.push([j,c]);d.subjects.push(c);
+ }
+ let iu=false,prev=0;
+ for(let i=h+3;i<rows.length;i++){
+  const row=rows[i];
+  if(/индивидуальн|\bИУП/i.test(row.slice(0,2).join(' '))&&!/^\d+$/.test(row[0])){iu=true;continue}
+  if(!/^\d+$/.test(row[0])||!row[1])continue;
+  if(+row[0]<=prev)iu=true;prev=+row[0];
+  const s=person(row[1],iu);
+  try{
+   for(let [j,c] of mapping)s.grades[c.id]=normalize(row[j],'grade');
+   s.behavior=normalize(row[end],'behavior');s.effort=normalize(row[end+1],'effort');
+   s.hours.base=range(4).map(j=>normalize(row[end+2+j],'hour'));
+  }catch(e){throw Error('Строка '+(i+1)+'. '+e.message)}
+  d.students.push(s);
+ }
+ if(!d.subjects.length||!d.students.length)throw Error('В сводной не найдено оценочных столбцов или студентов.');
+ const m=d.meta,head=rows.slice(0,h).flat().join(' '),match=head.match(/(\d+)\s+курса\s+(?:специальности|отделения)\s+(.+?)\s+за\s+(II|I|1|2)\s+семестр\s+(\d{4})\s*[-–/]\s*(\d{4})/i);
+ if(match){m.course=match[1];m.specialty=match[2];m.term=/II|2/i.test(match[3])?'2':'1';m.year=match[4]+'-'+match[5]}
+ m.group=(head.match(/групп[ыа]\s+([0-9]+\s*[а-яёa-z]+\d*)/i)?.[1]||filename.match(/(\d)\s*([а-яё]{2,6}\d*)(?=[\s._-]|$)/i)?.slice(1).join(' ')||'').toUpperCase();
+ m.director=(rows[1]?.[0]||'').replace(/^.*директор[\s_]+/i,'').trim();
+ for(let a of rows){
+  if(/классный руководитель/i.test(a[0]))m.teacher=a[2]||'';
+  if(/зав.*отделением/i.test(a[0])){m.department=a[0];m.head=a[2]||''}
+ }
+ return d;
+}
+function tableImport(rows){
+ let h=rows[0];if(!h)return null;
+ const ni=h.findIndex(v=>['фио','фиостудента'].includes(norm(v)));if(ni<0)return null;
+ let d=blank(),fields=[];
+ h.forEach((v,j)=>{
+  if(j===ni||!v||/^(№|номер)/i.test(v))return;
+  let k=norm(v),a=absLabels.findIndex(t=>norm(t)===k);
+  if(['план','иуп','учебныйплан'].includes(k))fields.push([j,'plan']);
+  else if(a!==-1)fields.push([j,'hour',a]);
+  else if(['поведение','прилежание'].includes(k))fields.push([j,k==='поведение'?'behavior':'effort']);
+  else if(k!=='итого'){
+   const [label,...rest]=v.split(':'),c=subject(rest.length?rest.join(':').trim():label,rest.length?typeOf(label):'sem');
+   d.subjects.push(c);fields.push([j,'grade',c.id]);
+  }
+ });
+ for(let [i,row] of rows.entries()){
+  if(!i||!row[ni])continue;let s=person(row[ni]);s.hours.base=['','','',''];
+  try{for(let [j,k,id] of fields){let v=normalize(row[j],k);if(k==='plan')s.individual=v==='ИУП';else if(k==='grade')s.grades[id]=v;else if(k==='hour')s.hours.base[id]=v;else s[k]=v}}
+  catch(e){throw Error('Строка '+(i+1)+'. '+e.message)}
+  d.students.push(s);
+ }
+ return d;
+}
+function fileSelect(accept,fn){
+ let f=el('file');f.accept=accept;f.value='';f.onchange=async()=>{try{if(f.files.length)await fn(f.files[0])}catch(e){fail(e)}};f.click();
+}
+const tabFiles='.xlsx,.xlsm,.tsv,.csv,.txt';
+async function loadTable(f,mode){
+ if(f.size>20e6)throw Error('Выберите файл меньше 20 МБ.');
+ let buf=await f.arrayBuffer(),sheets;
+ if(/\.xls[mx]$/i.test(f.name))sheets=await readWorkbook(buf);
+ else{let t=decoder.decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1251').decode(buf);sheets=[{name:f.name,rows:parseText(t)}]}
+ if(sheets.length===2&&sheets[0].name==='Сводная 1'&&sheets[1].name==='Сводная 2'){
+  const [a,b]=sheets, width=Math.max(...a.rows.map(r=>r.length));
+  sheets=[{name:'Сводная',rows:a.rows.map((r,i)=>Array.from({length:width},(_,j)=>r[j]||'').concat(b.rows[i]||[]))}];
+ }
+ let index=Math.max(0,sheets.findIndex(s=>norm(s.name)==='сводная'));
+ function show(){
+  let rows=sheets[index].rows,result=null,error='',message='',subs=mode==='subjects';
+  try{
+   if(mode==='summary'||subs){
+    result=fromSummary(rows,f.name);
+    if(!result&&subs)result={subjects:importRows(rows,true,'sem')};
+    if(!result)result=tableImport(rows);
+    if(!result||!subs&&!result.students.length)throw Error('Нужна сводная ведомость или таблица с заголовком ФИО. Для простого списка используйте «Студенты».');
+    message='Дисциплин и видов контроля — '+result.subjects.length;
+    if(!subs){
+     message+=' · студентов — '+result.students.length+' · ИУП — '+result.students.filter(s=>s.individual).length;
+     let prev=P;
+     try{P=result;message+=' · расчётный ПУ — '+stats().calcPu}finally{P=prev}
+     const record=rows.find(r=>r.some(x=>x==='ПУ'));
+     if(record){const raw=record[record.indexOf('ПУ')+2];if(raw!=null&&isFinite(parseFloat(raw)))message+=' · ПУ в книге — '+Math.round(parseFloat(raw))+'%'}
+    }
+   }else if(mode==='students')message='Студентов — '+importRows(rows,false,false).length;
+   else message='Данные будут вставлены с выбранной ячейки.';
+  }catch(e){error=e.message}
+  let preview=rows.slice(0,9).map(r=>'<tr>'+Array.from(r.slice(0,14),v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
+  modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label><p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит текущий проект. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
+   if(mode==='summary'){result.meta.group=el('importGroup').value.trim();replaceProject(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
+   else if(subs)addRows(result.subjects.map(c=>[c.name,c.type,c.plan]),true,'sem');
+   else if(mode==='students')addRows(rows,false,false);
+   else applyBlock(rows);
+   closeModal();
+  },'Загрузить');
+  el('sheet').onchange=e=>{index=+e.target.value;show()};
+ }show();
+}
+function importMenu(){
+ modal('Загрузить данные','<p>Excel XLSX, XLSM, CSV, TSV или TXT. Файлы обрабатываются на этом компьютере.</p><div class="choices">'+btn('load:summary','Сводная ведомость или таблица с ФИО','grid')+btn('load:students','Добавить список студентов','people')+btn('load:subjects','Добавить предметы и курсовые','book')+btn('load:block','Вставить файл в выбранную ячейку','paste')+'</div><hr>'+btn('template','Шаблон таблицы XLSX','down','light')+' '+btn('subTemplate','Шаблон плана XLSX','down','light'));
+}
+function download(blob,name){
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+const suffix=()=>group()+' '+P.meta.year+' '+term()+' семестр';
+const docs={summary:['Успеваемость и посещаемость','XLSX','grid'],grades:['Ведомость с оценками','DOCX','book'],grant:['Ведомость на стипендии','DOCX','bag'],report:['Отчёт руководителя','DOCX','doc'],debt:['Академическая задолженность','DOCX','clock'],absence:['Пропуски по месяцам','XLSX','clock'],positive:['Позитивная активность','XLSX','star']};
+function reportText(){
+ const m=P.meta,lines=[],p=(v,k='')=>lines.push({v,k}),h=t=>p(t,'h');
+ p('Отчёт классного руководителя '+(m.genitive||m.teacher||'________________')+'\n'+m.course+' курса группы '+group()+' по итогам '+term()+' семестра '+m.year+' уч. г.','head');
+ h('1. Результаты учебного труда');h('1.1. Движение студентов');
+ p('Количество студентов на начало обучения — '+(m.initial||'___')+', на начало семестра — '+(m.start||'___')+', на конец — '+P.students.length+'.');
+ p('Выбыло — '+(m.left||'—')+'\nПрибыло — '+(m.came||'—'));
+ let iu=P.students.filter(s=>s.individual).length;
+ if(iu)p('По индивидуальному плану обучаются '+iu+'. '+(m.include?'Включены в общие показатели.':'В общих показателях не учитываются.'));
+ const students=counted();
+ function list(label,arr){p(label+' — '+arr.length+(arr.length?' ('+arr.join(', ')+')':'')+'.')}
+ for(let part of ['sem','att']){
+  h(part==='sem'?'1.2. Результаты за семестр':'1.3. Результаты промежуточной аттестации');
+  const sets=students.map(s=>[s,score(s,part)]).filter(a=>a[1].g.length);
+  if(!sets.length){p('Нет данных.');continue}
+  const out=(title,fn,k)=>list(title,sets.filter(([s,x])=>fn(x)).map(([s,x])=>plainName(s)+(k?' — '+x.subjects(k).join(', '):'')));
+  out('Только на «5»',x=>x.fine);
+  out('На «4» и «5»',x=>x.good&&x.n[1]&&(part==='att'||x.n[1]>4));
+  if(part==='sem')out('Близкие к отличным (до четырёх «4»)',x=>x.good&&x.n[1]>0&&x.n[1]<=4);
+  if(part==='sem')out('С одной или двумя «3»',x=>x.pass&&x.n[2]>0&&x.n[2]<=2,['3']);
+  out('С тройками',x=>x.pass&&x.n[2]>(part==='sem'?2:0));
+  out('Неуспевающие («2», н/а, незачёт)',x=>x.bad,['2','н/а','незач.']);
+  out('Не аттестованы по уважительной причине',x=>x.n[7],['н/у']);
+  if(sets.some(a=>a[1].pending))out('Оценки не заполнены',x=>x.pending,['']);
+  let st=stats(part);p('ПУ — '+st.pu+', КПУ — '+st.kpu+', ВПУ — '+st.vpu+'.','h');
+ }
+ h('2. Внеурочная работа');
+ for(let [k,t] of Object.entries({clubs:'Кружки',sports:'Секции',events:'Участие в ОКМ',matches:'Спортивные мероприятия'}))p(t+' — '+(m[k]||'нет данных'));
+ h('3. Отношение к учебному труду и правилам внутреннего распорядка');h('3.1. Посещаемость');
+ const a=range(4).map(i=>sum(students.map(s=>hour(s,i))));
+ p('Пропущено часов — '+sum(a)+'. Из них по болезни — '+a[0]+', по другим уважительным причинам — '+(a[1]+a[2])+', без уважительной причины — '+a[3]+'.');
+ for(let [lo,hi,label] of [[5,10,'От 5 до 10 часов'],[11,36,'От 11 до 36 часов'],[37,Infinity,'Свыше 36 часов']])list(label,students.filter(s=>hour(s,3)>=lo&&hour(s,3)<=hi).map(s=>plainName(s)+' — '+hour(s,3)+' ч'));
+ h('3.2. Прилежание');for(let v of marks.slice(0,4))list('«'+v+'»',students.filter(s=>s.effort===v).map(plainName));
+ h('3.3. Поведение');for(let v of ['прим.','удовл.','неудовл.'])list('«'+v+'»',students.filter(s=>s.behavior===v).map(plainName));
+ p('Поощрения — '+(m.praise||'—')+'\nНаказания — '+(m.penalty||'—'));h('4. Предложения по организации работы классного руководителя');p(m.ideas||'—');
+ p('Классный руководитель       _______________    '+m.teacher,'sign');
+ return lines;
+}
+// Общая модель таблиц для печати, Excel и Word. Размеры в миллиметрах.
+function sheet(land=true,fs=9){
+ const width=land?277:190,height=land?190:277;
+ return {land,width,height,fs,rows:[],before:[],after:[],widths:[],titles:0};
+}
+function cell(v='',span=1,cl='',down=1,formula=''){return {v,span,cl,down,formula}}
+const C=cell;
+const scale=(a,w)=>a.map(v=>v*w/sum(a));
+function add(t,h,cells){t.rows.push({h,cells:cells.map(c=>typeof c==='object'?c:C(c))})}
+function groups(a){let g=[];for(let t of a){if(g.at(-1)?.t===t)g.at(-1).n++;else g.push({t,n:1})}return g}
+function summarySheets(){
+ const m=P.meta,cs=courseList(),two=m.pages==='2',all=ordered(),included=counted(),tot=stats(),len=cs.length,normal=all.filter(s=>!s.individual).length;
+ const cols=[['','№\nп/п'],['','Ф.И.О.'],...cs.map(c=>[c.type,c.name]),['b','поведение'],['e','прилежание'],...['по болезни','по заявлению','другая причина','неуважительная причина','итого'].map(x=>['hours',x]),...marks.slice(0,5).map(x=>['count',x])];
+ const raw=[10,58,...cs.map(()=>8.7),10.5,6.6,6.6,6.6,6.6,6.6,7.5,6.5,6.5,6.5,6.5,6.5];
+ const split=two?Math.min(2+len,Math.max(2,Math.round((sum(raw)/2-68)/8.7)+2)):cols.length;
+ const longest=Math.max(26,...cs.map(c=>c.name.length));
+ const height=two?275:188, extra=all.length>normal?1:0;
+ const rh=Math.min(two?6.6:5.1,(height- (two?65:48))/(all.length+extra+15));
+ const vh=Math.min(height-rh*(all.length+extra+15),Math.max(two?66:48,Math.min(two?94:68,longest*(two?1.52:1.04))));
+ const factor=Math.min(1,(height-vh)/(rh*(all.length+extra+15))),h=rh*factor;
+ return (two?[[0,split],[split,cols.length]]:[[0,cols.length]]).map(([start,end],pi)=>{
+  let t=sheet(!two),slice=cols.slice(start,end),w=scale(raw.slice(start,end),t.width),n=end-start;
+  t.widths=w;t.fs=Math.min(two?10:8.2,h*2.15,Math.min(...w)*1.3);
+  t.vh=vh;t.summary=true;t.num=pi+1;
+  let left=['«УТВЕРЖДАЮ»','Директор ______________ '+m.director,'«____» ______________ 20____ г.'];
+  let right=['В Е Д О М О С Т Ь','успеваемости и посещаемости','учащихся '+m.course+' курса специальности '+m.specialty+' за '+term()+' семестр '+m.year+' учебного года'];
+  for(let i=0;i<3;i++){
+   let head=two?(pi?[C(right[i],n,'plain')]:[C(left[i],2,'plain'),...(n>2?[C('',n-2,'plain')]:[])]):[C(left[i],2,'plain'),C(right[i],n-2,'plain')];
+   add(t,h*(i===2?1.55:1.05),head);
+  }
+  add(t,h*.6,[C('',n,'plain')]);
+  const first=[],second=[],third=[];
+  for(let j=0;j<n;){
+   const [key,title]=slice[j],k=j; j++;
+   if(!key||key==='b'||key==='e'){first.push(C(title,1,key?'v':'',3));continue}
+   const category=x=>['practice','credit','exam'].includes(x)?'att':x,cat=category(key);
+   while(j<n&&category(slice[j][0])===cat)j++;
+   const labels={sem:'семестровые оценки',att:'промежуточная аттестация',course:'курсовые работы',hours:'пропуски',count:'количество оценок'};
+   first.push(C(labels[cat],j-k,'',cat==='att'?1:2));
+   if(cat==='att')for(let g of groups(slice.slice(k,j).map(x=>x[0])))second.push(C(types[g.t].toLowerCase(),g.n));
+   for(let p=k;p<j;p++)third.push(C(slice[p][1],1,key==='count'?'':'v'));
+  }
+  add(t,h,first);add(t,h,second);add(t,vh,third);t.titles=7;
+  const ids=[],beh=2+len;
+  all.forEach((s,i)=>{
+   if(i===normal)add(t,h,[C(pi?'': 'Индивидуальный учебный план',n,'b l')]);
+   let num=i<normal?i+1:i-normal+1,sc=score(s),data=[num,s.name,...cs.map(c=>grade(s,c)),s.behavior,s.effort,...hours(s),sum(hours(s)),...sc.n.slice(0,5)];
+   let row=t.rows.length+1;if(!s.individual||m.include)ids.push(row);
+   add(t,h,data.slice(start,end).map((v,j)=>{
+    let x=j+start,f='';
+    if(x===beh+6)f='SUM('+col(j-4)+row+':'+col(j-1)+row+')';
+    if(!two&&len&&x>=beh+7)f='COUNTIF(C'+row+':'+col(beh-1)+row+','+col(j)+'$7)';
+    return C(v,1,(x===1?'l ':'')+(i%2===0?'stripe':''),1,f);
+   }));
+  });
+  add(t,h*.8,[C('',n,'')]);
+  for(let z=0;z<5;z++){
+   const line=[];
+   for(let x=start;x<end;x++){
+    let j=x-start,v='',f='',letter=col(j),refs=ids.map(r=>letter+r);
+    if(x===0){line.push(C(marks[z],2,'total'));x++;continue}
+    if(x<beh||x===beh+1){
+     let vals=included.map(s=>x<beh?grade(s,cs[x-2]):s.effort);
+     v=vals.filter(a=>a===marks[z]||z===0&&a==='зач.'||z===3&&a==='незач.'||z===4&&a==='н/у').length;
+     if(refs.length&&refs.length<100)f=refs.map(ref=>'('+ref+'='+(z===4?'"н/а"':marks[z])+')'+([0,3,4].includes(z)?'+('+ref+'="'+({0:'зач.',3:'незач.',4:'н/у'})[z]+'")':'')).join('+');
+    }else if(z===0&&x>=beh+2&&x<=beh+6||x===beh+7+z){
+     v=x===beh+7+z?tot.n[z]:sum(included.map(s=>x===beh+6?sum(hours(s)):hour(s,x-beh-2)));
+     if(refs.length&&refs.length<=200)f='SUM('+refs.join(',')+')';
+    }
+    line.push(C(v,1,'',1,f));
+   }add(t,h,line);
+  }
+  add(t,h*1.1,[C('',n,'plain')]);
+  ['ПУ','КПУ','ВПУ'].forEach((label,i)=>{
+   const cells=[],hasMetrics=!two||pi===1,front=n-(hasMetrics?5:0);
+   if(pi===0&&i){
+    if(front>2)cells.push(C(i===1?'Классный руководитель':m.department,2,'plain total'),C(i===1?m.teacher:m.head,Math.min(front-2,14),'line'));
+    else cells.push(C((i===1?'Классный руководитель':m.department)+' ______ '+(i===1?m.teacher:m.head),front,'plain'));
+    if(front>16)cells.push(C('',front-16,'plain'));
+   }else if(front)cells.push(C('',front,'plain'));
+   if(hasMetrics)cells.push(C(label,2,'plain'),C('–',1,'plain'),C([tot.pu,tot.kpu,tot.vpu][i],2,'plain'));
+   add(t,h,cells);
+  });
+  const used=sum(t.rows.map(r=>r.h));if(used>height)t.rows.forEach(r=>r.h*=height/used);
+  return t;
+ });
+}
+function signatures(){return [['Классный руководитель',P.meta.teacher],[P.meta.department,P.meta.head],['Староста',P.meta.leader]].map(([k,v])=>({v:k+'       _______________    '+v,k:'sign'}))}
+function documentModel(id){
+ let m=P.meta,students=ordered(),t=sheet(id!=='grant'&&id!=='report'),head=v=>t.before.push({v,k:'head'}),text=v=>t.before.push({v,k:''});
+ const amounts=range(6).map(i=>m['rate'+i]||'—'),rates=moneyLabels.map((s,i)=>s+'\n'+amounts[i]);
+ if(id==='summary')return summarySheets();
+ if(id==='report'){t.fs=12;t.before=reportText();return [t]}
+ if(id==='grant'){
+  students=students.filter(s=>Object.values(s.money).some(x=>Number(x)>0));
+  t.fs=10;t.widths=scale([9,51,21,23,20,20,24,20],190);
+  head(m.college);head('Ведомость');text('на получение академической стипендии, повышенной академической стипендии, социальной стипендии студентами группы '+group()+' на основании их достижений в учебной и позитивной деятельности и иных документов, подтверждающих их особый статус.');
+  text('Дата составления ведомости — '+(m.date?new Date(m.date+'T12:00:00').toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'}):'________'));
+  add(t,7,[C('№ п/п',1,'b',4),C('ФИО',1,'b',4),C('Размер стипендии, руб.',6,'b')]);
+  add(t,8,[C('Госуд. академ.',1,'b',2),C('Госуд. академ. повыш.',1,'b',2),C('Социальная',4,'b')]);
+  add(t,25,['По справке о гос. помощи','Сирота, 1–4 курс','Сирота, 1–2 курс или родитель с инвалидностью I группы','Инвалидность']);
+  add(t,6,amounts);t.titles=4;
+  students.forEach((s,i)=>add(t,8,[i+1,C(s.name,1,'l'),...range(6).map(j=>s.money[j]||'')]));
+  if(!students.length)add(t,10,[C('Нет назначенных выплат',8)]);
+  t.after=signatures();
+ }else if(id==='grades'){
+  t.fs=9;t.widths=scale([9,54,10,10,10,10,14,10,10,10,10,13,14,26,21,19,21,19],277);
+  head('Ведомость учёта успеваемости и позитивной деятельности\nстудентов группы '+group()+' за '+m.term+' семестр '+m.year+' учебного года\nдля начисления академической стипендии');
+  add(t,8,[C('№ п/п',1,'b',3),C('ФИО студента',1,'b',3),C('Оценки за семестр',5,'b'),C('Результаты промежуточной аттестации',6,'b'),C('Размер стипендии, руб.',5,'b')]);
+  add(t,7,[...['5','4','3','2','н/у','5','4','3','2','зачёт','незачёт'].map(v=>C(v,1,'',2)),C('Академическая / повышенная\n'+amounts.slice(0,2).join(' / '),1,'',2),C('Социальная',4)]);
+  add(t,23,rates.slice(2));t.titles=3;
+  students.forEach((s,i)=>{let a=score(s,'sem').n,b=score(s,'att').n;add(t,6.4,[i+1,C(s.name,1,'l'),...a.slice(0,4),a[7],...b.slice(0,4),b[5],b[6],[s.money[0],s.money[1]].filter(Boolean).join(' / '),...range(4).map(j=>s.money[j+2]||'')])});
+  t.after=signatures();
+ }else if(id==='debt'){
+  head('Академическая задолженность · группа '+group()+' · '+periodText());
+  t.fs=11;t.widths=[10,63,22,182];add(t,8,['№','ФИО','Кол-во','Дисциплина, вид контроля и оценка']);t.titles=1;
+  students.forEach(s=>{let a=courseList().filter(c=>['2','н/а','незач.'].includes(grade(s,c)));if(a.length)add(t,9,[t.rows.length,C(s.name,1,'l'),a.length,C(a.map(c=>c.name+' ('+types[c.type]+') — '+grade(s,c)).join('\n'),1,'l')])});
+  if(t.rows.length===1)add(t,10,[C('По введённым оценкам задолженностей нет',4)]);
+  t.after=signatures().slice(0,1);
+ }else if(id==='absence'){
+  head('Пропуски занятий · группа '+group()+' · '+periodText());
+  const keys=['base',...range(12).filter(j=>students.some(s=>s.hours[j])).map(String),'total'];
+  t.fs=Math.min(8.5,230/keys.length/5);
+  t.widths=scale([10,60,...range(keys.length*5).map(()=>Math.min(14,230/(5*keys.length)))],277);
+  add(t,8,[C('№',1,'',2),C('ФИО',1,'',2),...keys.map(k=>C(k==='total'?'Итого':k==='base'?'Начальные часы':months[k],5,'b'))]);
+  add(t,6,keys.flatMap(()=>['Б','З','Д','Н','Σ']));t.titles=2;
+  students.forEach((s,i)=>add(t,6,[i+1,C(s.name,1,'l'),...keys.flatMap(k=>{let a=k==='total'?hours(s):s.hours[k]||[0,0,0,0];return [...a,sum(a)]})]));
+  t.after=[{v:'Б — болезнь, З — заявление, Д — другая причина, Н — без уважительной причины. Все значения в часах.'}];
+ }else{
+  head('Итоговый учёт успеваемости и позитивной активности · '+group()+' · '+periodText());
+  t.fs=7.6;t.widths=scale([9,54,...achievements.map(()=>6.5)],277);
+  add(t,10,[C('№',1,'',2),C('ФИО',1,'',2),C('Учебные достижения',8),C('Научные достижения',8),C('Общество',2),C('Творчество',7),C('Спорт',8)]);
+  add(t,55,achievements.map(v=>C(v,1,'v')));t.titles=2;
+  students.forEach((s,i)=>add(t,5.5,[i+1,C(s.name,1,'l'),...achievements.map((_,j)=>s.ach[j]||'')]));
+ }
+ return [t];
+}
+function layout(t){
+ let grid=t.rows.map(()=>Array(t.widths.length).fill(null));
+ t.rows.forEach((row,i)=>{
+  let x=0;for(let c of row.cells){
+   while(x<t.widths.length&&grid[i][x])x++;
+   if(x+c.span>t.widths.length)throw Error('Не удалось разместить строку '+(i+1));
+   for(let y=i;y<i+c.down;y++)for(let j=x;j<x+c.span;j++)grid[y][j]={...c,dx:j-x,dy:y-i};
+   x+=c.span;
+  }
+ });return grid;
+}
+function tableHTML(t){
+ const g=layout(t);
+ return '<table class="paper" style="font-size:'+t.fs+'pt"><colgroup>'+t.widths.map(w=>'<col style="width:'+w+'mm">').join('')+'</colgroup>'+g.map((row,i)=>'<tr style="height:'+t.rows[i].h+'mm">'+row.map((c,j)=>{
+  if(!c||c.dx||c.dy)return '';
+  let f=t.fs,v=String(c.v),h=sum(t.rows.slice(i,i+c.down).map(r=>r.h)),w=sum(t.widths.slice(j,j+c.span));
+  let vert=c.cl==='v';
+  if(t.summary||vert){
+   const longest=Math.max(1,...v.split('\n').map(l=>l.length));
+   f=Math.min(t.fs,vert?(h-2)/(longest*.188):(w-1)/(longest*(c.cl.includes('plain')?.2:.184)));
+   if(c.cl.includes('plain')&&v.length>65)f=Math.min(t.fs,(w-1)/(longest*.18));
+  }else if(i<t.titles)f=Math.min(f,8.5);
+  return '<td colspan="'+c.span+'" rowspan="'+c.down+'" class="'+c.cl+'" style="font-size:'+Math.max(2.4,f)+'pt">'+(vert?'<span style="max-height:'+(h-2)+'mm">'+esc(v)+'</span>':esc(v))+'</td>';
+ }).join('')+'</tr>').join('')+'</table>';
+}
+function paperPages(models){
+ const root=el('print');root.innerHTML='';
+ const land=models[0].land;el('pageStyle').textContent='@page{size:A4 '+(land?'landscape':'portrait')+';margin:0}';
+ let prior=root.style.cssText;root.style.cssText='display:block;position:absolute;top:0;left:-5000px;visibility:hidden';
+ for(let t of models){
+  let box,body;
+  function fresh(){
+   box=document.createElement('div');box.className='page';
+   box.style.cssText='width:'+(t.width+20)+'mm;height:'+(t.height+19.7)+'mm;padding:10mm;font-size:'+t.fs+'pt';
+   body=document.createElement('div');body.style.height=(t.height-.5)+'mm';box.append(body);root.append(box);
+  }
+  fresh();
+  const over=()=>body.scrollHeight>body.clientHeight+1;
+  function paragraph(a){
+   let x=document.createElement('div');x.className='para '+(a.k||'');x.textContent=a.v;body.append(x);
+   if(over()){
+    x.remove();let l=body.lastElementChild;
+    if(l?.classList.contains('h'))l.remove();else l=null;
+    fresh();if(l)body.append(l);body.append(x);
+    if(over()){
+     x.remove();let text=a.v;
+     while(text.length){let item=x.cloneNode();body.append(item);let k=0,hi=text.length;
+      while(k<hi){let mid=Math.ceil((k+hi)/2);item.textContent=text.slice(0,mid);if(over())hi=mid-1;else k=mid}
+      if(k<text.length&&text.lastIndexOf(' ',k)>k*.7)k=text.lastIndexOf(' ',k);
+      k=Math.max(1,k);item.textContent=text.slice(0,k);text=text.slice(k).trimStart();if(text)fresh()
+     }
+    }
+   }
+  }
+  t.before.forEach(paragraph);
+  if(t.rows.length){
+   let tmp=document.createElement('div');tmp.innerHTML=tableHTML(t);let table=tmp.firstChild;body.append(table);
+   if(t.summary){
+    const ratio=Math.min(1,(body.clientHeight-2)/table.offsetHeight,(body.clientWidth-.2)/table.offsetWidth);
+    table.dataset.fit=ratio;
+   }else if(over()){
+    let rows=Array.from(table.rows).slice(t.titles);rows.forEach(x=>x.remove());const head=table.cloneNode(true);
+    for(let r of rows){
+     table.append(r);if(over()){r.remove();fresh();table=head.cloneNode(true);body.append(table);table.append(r)}
+    }
+   }
+  }
+  t.after.forEach(paragraph);
+ }
+ const tables=Array.from(root.querySelectorAll('table[data-fit]'));
+ const fit=Math.min(1,...tables.map(x=>+x.dataset.fit));
+ for(const table of tables)table.style.zoom=String(fit);
+ root.style.cssText=prior;
+ return root.innerHTML;
+}
+function showDocs(){
+ const opts=Object.entries(docs).map(([k,[v,ext,i]])=>'<button data-act="doc:'+k+'" class="'+(k===doc?'active':'')+'">'+icon(i)+'<span>'+v+'<small>'+ext+' · A4</small></span></button>').join('');
+ const st=stats();
+ el('content').innerHTML=(!P.students.length?'<div class="notice warn">Список студентов пуст. Добавьте студентов или загрузите ведомость.</div>':st.missing?'<div class="notice warn">Пустых ячеек оценок — '+st.missing+'. Для дисциплины вне плана поставьте прочерк. '+(P.meta.skipEmpty?'Целиком пустые дисциплины пропущены при расчёте показателей.':'Пустые оценки не считаются успешной сдачей.')+'</div>':'')+'<div class="docs"><section><div class="box list">'+opts+'</div>'+(doc==='summary'?'<div class="box pad stack">'+field('pages','Сводная на А4',{1:'1 лист · альбомный',2:'2 листа · книжные'})+'<small>'+(P.meta.pages==='2'?'Для склейки обрежьте внутренние поля по границе таблицы. ФИО только на первом листе.':'Для широкой ведомости выберите два листа.')+'</small></div>':'')+'<p class="tiny muted">Печать в браузере — А4, масштаб 100%, без колонтитулов. Файл PDF можно сохранить через диалог печати.</p></section><div class="box"><div class="between tools"><strong id="pages"></strong><div class="actions">'+btn('print','Печать / PDF','print')+btn('export','Скачать '+docs[doc][1],'down','primary')+'</div></div><div id="preview"></div></div></div>';
+ el('preview').innerHTML=paperPages(documentModel(doc));
+ el('pages').textContent='А4 · листов '+el('preview').children.length;
+ zoomPreview();
+}
+function zoomPreview(){if(!el('preview'))return;for(let p of $$('#preview .page'))p.style.zoom=Math.min(1,(el('preview').clientWidth-34)/p.offsetWidth)}
+window.addEventListener('resize',zoomPreview);
+const xmlHeader='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',relNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships',mainNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+function packageOffice(files,main,overrides,ext){
+ files['_rels/.rels']=xmlHeader+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="'+relNS+'/officeDocument" Target="'+main+'"/></Relationships>';
+ files['[Content_Types].xml']=xmlHeader+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+Object.entries(overrides).map(([path,v])=>'<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.'+v+'+xml"/>').join('')+'</Types>';
+ return zip(files,'application/vnd.openxmlformats-officedocument.'+ext);
+}
+const tw=mm=>Math.round(mm*1440/25.4);
+function word(t){
+ const para=(v,fs,align='left',bold=false,space=0,keep=false)=>'<w:p><w:pPr>'+(keep?'<w:keepNext/>':'')+'<w:spacing w:before="0" w:after="'+space+'" w:line="240" w:lineRule="auto"/><w:jc w:val="'+align+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>'+(bold?'<w:b/>':'')+'<w:sz w:val="'+Math.round(fs*2)+'"/><w:lang w:val="ru-RU"/></w:rPr>'+String(v).split('\n').map(x=>'<w:t xml:space="preserve">'+esc(x)+'</w:t>').join('<w:br/>')+'</w:r></w:p>';
+ const paragraphs=arr=>arr.map(({v,k})=>para(v,k==='head'?13:12,k==='head'?'center':'left',k==='head'||k==='h',k==='sign'?180:85,k==='h'||k==='head')).join('');
+ let body=paragraphs(t.before);
+ if(t.rows.length){
+  const grid=layout(t);
+  const borders=['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="5" w:color="222222"/>').join('');
+  body+='<w:tbl><w:tblPr><w:tblW w:w="'+tw(t.width-.5)+'" w:type="dxa"/><w:tblBorders>'+borders+'</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="38" w:type="dxa"/><w:right w:w="38" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+t.widths.map(w=>'<w:gridCol w:w="'+tw(w)+'"/>').join('')+'</w:tblGrid>';
+  grid.forEach((row,i)=>{
+   body+='<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="'+tw(t.rows[i].h)+'" w:hRule="atLeast"/>'+(i<t.titles?'<w:tblHeader/>':'')+'</w:trPr>';
+   row.forEach((c,j)=>{
+    if(!c||c.dx)return;let w=sum(t.widths.slice(j,j+c.span));
+    body+='<w:tc><w:tcPr><w:tcW w:w="'+tw(w)+'" w:type="dxa"/>'+(c.span>1?'<w:gridSpan w:val="'+c.span+'"/>':'')+(c.down>1?'<w:vMerge w:val="'+(c.dy?'continue':'restart')+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+para(c.dy?'':c.v,i<t.titles?Math.min(t.fs,8.5):t.fs,c.cl.includes('l')?'left':'center',c.cl.includes('b'))+'</w:tc>';
+   });body+='</w:tr>';
+  });
+  body+='</w:tbl>'+para('',5);
+ }
+ body+=paragraphs(t.after);
+ let xml=xmlHeader+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="'+tw(t.width+20)+'" w:h="'+tw(t.height+20)+'" w:orient="'+(t.land?'landscape':'portrait')+'"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="280" w:footer="280" w:gutter="0"/></w:sectPr></w:body></w:document>';
+ return packageOffice({'word/document.xml':xml},'word/document.xml',{'word/document.xml':'wordprocessingml.document.main'},'wordprocessingml.document');
+}
+function excel(tables,names){
+ const files={},over={'xl/workbook.xml':'spreadsheetml.sheet.main','xl/styles.xml':'spreadsheetml.styles'};
+ const fonts=[],formats=[],keys=new Map();
+ function style(c,fs){
+  let vertical=c.cl==='v',bold=c.cl.includes('b')||c.cl.includes('plain')||c.cl==='line',border=c.cl.includes('plain')?0:c.cl==='line'?2:1,align=c.cl.includes('l ')||c.cl==='l'?'left':c.cl.includes('total')||c.cl==='line'?'right':'center';
+  let key=[vertical,bold,border,align,fs,c.cl.includes('stripe')].join();
+  if(!keys.has(key)){
+   let id=fonts.length;keys.set(key,id);
+   fonts.push('<font>'+(bold?'<b/>':'')+'<sz val="'+fs+'"/><name val="Arial"/></font>');
+   formats.push('<xf numFmtId="0" fontId="'+id+'" fillId="'+(c.cl.includes('stripe')?2:0)+'" borderId="'+border+'" xfId="0" applyBorder="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="'+align+'" vertical="center" '+(vertical?'textRotation="90" ':'')+(c.cl.includes('plain')||vertical||c.cl==='l'?'shrinkToFit="1"':'wrapText="1"')+'/></xf>');
+  }return keys.get(key);
+ }
+ style(C('',1,'plain'),10);
+ let sheets='',rels='',areas='';
+ tables.forEach((t,num)=>{
+  const path='xl/worksheets/sheet'+(num+1)+'.xml',name=names[num],n=t.widths.length;
+  over[path]='spreadsheetml.worksheet';
+  const para=({v})=>({h:9,cells:[C(v,n,'plain')]});
+  let grid=layout({...t,rows:[...t.before.map(para),...t.rows,...t.after.map(para)]}),merges=[],rows='',heights=[...t.before.map(()=>9),...t.rows.map(r=>r.h),...t.after.map(()=>9)];
+  grid.forEach((row,i)=>{
+   rows+='<row r="'+(i+1)+'" ht="'+(heights[i]*2.83465).toFixed(2)+'" customHeight="1">';
+   row.forEach((c,j)=>{
+    if(!c)return;
+    const ref=col(j)+(i+1),v=c.dx||c.dy?'':c.v;
+    if(!c.dx&&!c.dy&&(c.span>1||c.down>1))merges.push('<mergeCell ref="'+ref+':'+col(j+c.span-1)+(i+c.down)+'"/>');
+    const numeric=typeof v==='number'||/^[0-9]{1,8}([.][0-9]{1,2})?$/.test(v)&&!/^0\d/.test(v);
+    let fs=Math.max(3,Math.floor(t.fs*2)/2);
+    if(c.cl==='v'&&String(v).length>27)fs=Math.min(fs,Math.max(4,Math.floor(heights[i]*5/String(v).length)));
+    rows+='<c r="'+ref+'" s="'+style(c,fs)+'"'+(numeric?'': ' t="inlineStr"')+'>'+(numeric?(c.formula?'<f>'+esc(c.formula)+'</f>':'')+'<v>'+v+'</v>':'<is><t xml:space="preserve">'+esc(v)+'</t></is>')+'</c>';
+   });rows+='</row>';
+  });
+  let widths=t.widths.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+(w*.56).toFixed(2)+'" customWidth="1"/>').join('');
+  files[path]=xmlHeader+'<worksheet xmlns="'+mainNS+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols>'+widths+'</cols><sheetData>'+rows+'</sheetData>'+(merges.length?'<mergeCells count="'+merges.length+'">'+merges.join('')+'</mergeCells>':'')+'<printOptions horizontalCentered="1"/><pageMargins left="0.35" right="0.35" top="0.35" bottom="0.35" header="0" footer="0"/><pageSetup paperSize="9" orientation="'+(t.land?'landscape':'portrait')+'" fitToWidth="1" fitToHeight="1"/></worksheet>';
+  sheets+='<sheet name="'+esc(name)+'" sheetId="'+(num+1)+'" r:id="rId'+(num+1)+'"/>';
+  rels+='<Relationship Id="rId'+(num+1)+'" Type="'+relNS+'/worksheet" Target="worksheets/sheet'+(num+1)+'.xml"/>';
+  areas+='<definedName name="_xlnm.Print_Area" localSheetId="'+num+'">&apos;'+esc(name)+'&apos;!$A$1:$'+col(n-1)+'$'+grid.length+'</definedName>';
+ });
+ files['xl/workbook.xml']=xmlHeader+'<workbook xmlns="'+mainNS+'" xmlns:r="'+relNS+'"><sheets>'+sheets+'</sheets><definedNames>'+areas+'</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
+ files['xl/_rels/workbook.xml.rels']=xmlHeader+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'<Relationship Id="rStyles" Type="'+relNS+'/styles" Target="styles.xml"/></Relationships>';
+ const thin='<left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/>';
+ files['xl/styles.xml']=xmlHeader+'<styleSheet xmlns="'+mainNS+'"><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="3"><border/><border>'+thin+'</border><border><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ return packageOffice(files,'xl/workbook.xml',over,'spreadsheetml.sheet');
+}
+function template(kind){
+ let t=sheet(true,10),plan=kind!=='template';
+ let data=plan?(kind==='subTemplate'?[subject('Математика'),subject('Математика','exam'),subject('Разработка приложения','course')]:courseList()).map(c=>[c.name,types[c.type],plans[c.plan]]):[];
+ let header=plan?['Название','Вид контроля','План']:['ФИО','План','Семестр: Математика','Зачёт: Физическая культура','Экзамен: Математика','Курсовая работа: Проект','Поведение','Прилежание',...absLabels];
+ t.widths=plan?[120,55,50]:[65,32,...header.slice(2).map(()=>35)];add(t,15,header);data.forEach(a=>add(t,8,a));
+ download(excel([t],[plan?'План':'Группа']),(kind==='subExport'?'План '+suffix():plan?'Шаблон плана':'Шаблон ведомости')+'.xlsx');
+}
+function exported(id){
+ let models=documentModel(id),ext=docs[id][1].toLowerCase(),name=docs[id][0]+' '+suffix()+'.'+ext;
+ let blob=ext==='docx'?word(models[0]):excel(models,id==='summary'?(models.length===1?['Сводная']:['Сводная 1','Сводная 2']):[id==='absence'?'Пропуски':'Активность']);
+ return {name,blob};
+}
+async function bundle(){
+ let files={};for(let id of Object.keys(docs)){let {name,blob}=exported(id);files[name.replace(/[\\/:*?"<>|]/g,'-')]=new Uint8Array(await blob.arrayBuffer())}
+ download(zip(files),'Документы '+suffix()+'.zip');
+}
+function navigate(to){page=to;query='';filter='all';render();window.scrollTo(0,0)}
+function move(arr,x,delta,key){
+ const subset=arr.filter(y=>y[key]===x[key]),other=subset[subset.indexOf(x)+delta];if(!other)return;
+ const i=arr.indexOf(x),j=arr.indexOf(other);change(()=>{arr[i]=other;arr[j]=x});
+}
+function inputDialog(title,label,fn,value='',extra=''){
+ modal(title,'<label class="field">'+esc(label)+'<input id="single" value="'+esc(value)+'"></label>'+extra,()=>{
+  const v=el('single').value.trim();if(!v)throw Error('Заполните поле.');fn(v);closeModal();
+ });el('single').focus();el('single').select();
+}
+async function run(action){
+ const [a,k]=action.split(':'),s=P.students.find(s=>s.id===k),c=P.subjects.find(c=>c.id===k);
+ switch(a){
+ case 'menu':{let div=document.createElement('div');div.className='shade';document.body.append(div);el('side').classList.add('show');div.onclick=()=>{div.remove();el('side').classList.remove('show')};break}
+ case 'nav':navigate(k);break;
+ case 'close':closeModal();break;
+ case 'accept':if(dialogAction)await dialogAction();break;
+ case 'undo':back(false);break;
+ case 'redo':back(true);break;
+ case 'reset':filter='all';query='';render();break;
+ case 'view':view=k;render();break;
+ case 'new':{
+  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div><p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>',()=>{
+   const d=blank();if(el('reuse').checked){d.subjects=structuredClone(P.subjects);for(let key of ['year','specialty','college','director','department','teacher','head','genitive','leader','course','pages','include',...range(6).map(i=>'rate'+i)])d.meta[key]=P.meta[key]}
+   if(el('same').checked)d.students=ordered().map(x=>person(x.name,x.individual));
+   d.meta.group=el('newName').value.trim();d.meta.course=d.meta.group.match(/^\d+/)?.[0]||d.meta.course;d.meta.term=el('newTerm').value;closeModal();replaceProject(d,'settings');
+  },'Создать');el('newName').focus();break}
+ case 'demo':ask('Учебный пример','Заменить текущий проект вымышленными данными?',()=>replaceProject(example()),'Открыть');break;
+ case 'save':download(new Blob([JSON.stringify(P,null,2)],{type:'application/json'}),'Проект '+suffix()+'.json');dirty=false;updateState();notify('Проект выгружен в JSON');break;
+ case 'open':fileSelect('.json',async f=>{
+  if(f.size>20e6)throw Error('Слишком большой файл.');
+  let d=validate(JSON.parse(await f.text()));ask('Открыть проект','Заменить текущие данные проектом «'+d.meta.group+'»? Студентов — '+d.students.length+', дисциплин — '+d.subjects.length+'.',()=>replaceProject(d),'Открыть');
+ });break;
+ case 'import':importMenu();break;
+ case 'load':case 'subImport':closeModal();fileSelect(tabFiles,f=>loadTable(f,k||'subjects'));break;
+ case 'pasteNames':pasteDialog('names');break;
+ case 'pasteSubjects':pasteDialog('subjects');break;
+ case 'paste':pasteDialog('data');break;
+ case 'copy':{const t=clipText();if(!t)throw Error('Нет данных для копирования.');try{await navigator.clipboard.writeText(t);notify('Данные скопированы')}catch{modal('Копирование','<p>Нажмите Ctrl+C для копирования.</p><textarea id="bulk" readonly>'+esc(t)+'</textarea>');el('bulk').select()}break}
+ case 'fill':if(!selection)throw Error('Выделите ячейку или диапазон.');inputDialog('Заполнить выделение','Значение для всех выделенных ячеек',v=>applyBlock([[v]],true));break;
+ case 'addPerson':case 'editStudent':inputDialog(s?'Изменить студента':'Добавить студента','Фамилия, имя, отчество',v=>change(()=>{let iu=el('isIU').checked;if(s){s.name=v;s.individual=iu}else P.students.push(person(v,iu));query='';filter='all'}),s?.name,'<p><label><input type="checkbox" id="isIU" '+(s?.individual?'checked':'')+'>Индивидуальный учебный план</label></p>');break;
+ case 'delStudent':ask('Удалить студента?',s.name+' и связанные с ним данные будут удалены.',()=>change(()=>P.students=P.students.filter(x=>x!==s)),'Удалить');break;
+ case 'upStudent':case 'downStudent':move(P.students,s,a==='upStudent'?-1:1,'individual');break;
+ case 'sort':change(()=>P.students.sort((a,b)=>a.name.localeCompare(b.name,'ru')));break;
+ case 'addSubject':inputDialog('Новая дисциплина','Название предмета или курсовой работы',v=>change(()=>P.subjects.push(subject(v,el('type').value,el('plan').value))),'','<div class="fields"><label class="field">Вид контроля<select id="type">'+opt(types,'sem')+'</select></label><label class="field">План<select id="plan">'+opt(plans,'all')+'</select></label></div>');break;
+ case 'cloneSub':change(()=>P.subjects.push(subject(c.name,c.type==='sem'?'exam':c.type,c.plan)));break;
+ case 'delSub':ask('Удалить дисциплину?',c.name+' и все оценки по этому столбцу будут удалены.',()=>change(()=>{P.subjects=P.subjects.filter(x=>x!==c);P.students.forEach(s=>delete s.grades[c.id])}),'Удалить');break;
+ case 'upSub':case 'downSub':move(P.subjects,c,a==='upSub'?-1:1,'type');break;
+ case 'subExport':case 'subTemplate':case 'template':template(a);break;
+ case 'effort':ask('Предложить прилежание','Заполнить пустые ячейки по пропускам без причины? 0–4 ч → 5, 5–10 ч → 4, 11–36 ч → 3, свыше 36 ч → 2. Проверьте результат.',()=>change(()=>P.students.forEach(s=>{let n=hour(s,3);if(!s.effort&&Object.keys(s.hours).length)s.effort=String(n<5?5:n<=10?4:n<=36?3:2)})),'Заполнить');break;
+ case 'suggest':{
+  let list=P.students.filter(s=>{const sc=score(s);return !s.money[0]&&!sc.missing&&sc.good&&(sc.n[0]+sc.n[1])});
+  if(!+P.meta.rate0)throw Error('Укажите сумму в настройках.');
+  if(!list.length)throw Error('Нет новых кандидатов с полностью заполненными оценками на 4 и 5.');
+  ask('Обычная стипендия · '+P.meta.rate0+' ₽','Добавить для '+list.length+' чел. по всем оценкам, включая ИУП? '+list.map(plainName).join(', ')+'. Ранее введённые суммы сохранятся.',()=>change(()=>list.forEach(s=>s.money[0]=P.meta.rate0)),'Заполнить');break}
+ case 'doc':doc=k;render();break;
+ case 'reportDoc':doc='report';navigate('docs');break;
+ case 'print':window.print();break;
+ case 'export':{let {name,blob}=exported(doc);download(blob,name);break}
+ case 'bundle':await bundle();break;
+ case 'help':modal('Как работать с ведомостями','<h3>1. Создайте группу</h3><p>«Создать» открывает чистый проект. Для готовой книги выберите «Сводная» → «Импорт». В настройках проверьте группу, специальность, учебный год и подписи.</p><h3>2. Подготовьте данные</h3><p>В «Студентах» вставьте ФИО и план. В «Учебном плане» добавьте семестр, практику, зачёты, экзамены и курсовые. Один предмет можно использовать несколько раз.</p><h3>3. Введите оценки</h3><p>Щёлкните первую ячейку и вставьте блок Ctrl+V. Выделите диапазон мышью или Shift + стрелки. Ctrl+C копирует, Delete очищает, Ctrl+Z отменяет. «Копировать» без выделения включает ФИО. Пустая ячейка означает, что оценка ещё не введена. Прочерк исключает предмет.</p><h3>4. Проверьте результаты</h3><p>Заполните посещаемость, поведение, стипендии, достижения и свободные поля отчёта. В «Печати и экспорте» доступны А4, Word, Excel и комплект ZIP. Суммы и подписи проверяет руководитель.</p><h3>5. Сохраните проект</h3><p>Ctrl+S скачивает JSON со всеми данными. Для продолжения выберите «Открыть». Черновик хранится в текущем браузере и может быть удалён при очистке данных. JSON и отчёты содержат персональные данные. Храните их в защищённом месте.</p>');break;
+ }
+}
+document.addEventListener('click',e=>{let b=e.target.closest('button[data-act]');if(b)run(b.dataset.act).catch(fail)});
+document.addEventListener('input',e=>{if(e.target.id==='query'){query=e.target.value;drawTable()}});
+document.addEventListener('change',e=>{
+ const x=e.target,k=x.dataset.meta,td=x.closest('[data-pos]');
+ try{
+  if(k){
+   if(k==='manualPu'&&!/^([0-9]{1,2}|100)?$/.test(x.value)){x.value=P.meta[k];throw Error('Введите целое число от 0 до 100.')}
+   if(x.type==='number'&&(Number(x.value)<0||!x.checkValidity()||Number(x.value)>99999999)){x.value=P.meta[k];throw Error('Проверьте число.')}
+   change(()=>P.meta[k]=x.type==='checkbox'?x.checked:x.value.trim(),page!=='settings'&&page!=='report');
+   if(['term','group','year'].includes(k)){el('top').querySelector('strong').textContent=group();el('top').querySelector('.muted').textContent=periodText()}
+  }else if(x.dataset.prop){
+   let c=P.subjects.find(c=>c.id===x.closest('[data-sub]').dataset.sub);
+   if(x.value.trim())change(()=>c[x.dataset.prop]=x.value.trim(),x.dataset.prop!=='name');else x.value=c.name;
+  }else if(x.id==='filter'){filter=x.value;drawTable()}
+  else if(x.id==='period'){period=x.value;drawTable()}
+  else if(td){
+   let [r,j]=coords(td),s=gridRows[r],c=gridCols[j];
+   let v;try{v=normalize(x.value,c.kind)}catch(e){x.value=value(s,c);throw e}
+   if(v!==value(s,c)){remember();put(s,c,v);save();if(c.kind==='plan')drawTable(true);else refreshCells()}else x.value=v;
+  }
+ }catch(e){fail(e)}
+});
+document.addEventListener('pointerdown',e=>{
+ let td=e.target.closest('.grid td[data-pos]');if(!td||e.target.closest('button')||e.button!==0)return;
+ if(document.activeElement.closest('.grid')&&document.activeElement!==e.target)document.activeElement.blur();
+ selectCell(...coords(td),e.shiftKey);drag=e.pointerType==='mouse';
+});
+document.addEventListener('mousedown',e=>{
+ const td=e.target.closest('[data-pos]');
+ if(td&&e.shiftKey)e.preventDefault();
+});
+document.addEventListener('click',e=>{
+ if(e.target.matches('.grid input')&&!e.shiftKey&&selection&&selection[0]===selection[2]&&selection[1]===selection[3])e.target.select()
+});
+document.addEventListener('pointerover',e=>{let td=e.target.closest('.grid td[data-pos]');if(drag&&td&&e.buttons===1)selectCell(...coords(td),true)});
+document.addEventListener('pointerup',()=>drag=false);
+document.addEventListener('focusin',e=>{let td=e.target.closest('[data-pos]');if(td&&e.target.tagName==='INPUT'){let [r,j]=coords(td);if(selection?.[2]!==r||selection?.[3]!==j)selectCell(r,j);e.target.select()}});
+document.addEventListener('copy',e=>{
+ if(!selection||el('modal').open||!el('scroll')||e.target.id==='query')return;
+ e.preventDefault();e.clipboardData.setData('text/plain',clipText());
+});
+document.addEventListener('paste',e=>{
+ if(el('modal').open||!el('scroll')||e.target.id==='query')return;
+ let text=e.clipboardData.getData('text/plain');if(!text)return;
+ e.preventDefault();
+ try{if((page==='students'||!P.students.length)&&!selection)addRows(parseText(text),false,false);else applyBlock(page==='money'&&/^\d+,\d+$/.test(text)?[[text]]:parseText(text))}catch(e){fail(e)}
+});
+document.addEventListener('keydown',e=>{
+ const key=e.key,ctrl=e.ctrlKey||e.metaKey,td=e.target.closest('td[data-pos]');
+ if(el('modal').open){if(key==='Enter'&&el('single')){e.preventDefault();run('accept').catch(fail)}return}
+ if(ctrl&&['KeyS','KeyZ','KeyY','KeyP'].includes(e.code)){
+  if(e.code!=='KeyS'&&e.code!=='KeyP'&&e.target.matches('input,textarea')&&!td)return;
+  e.preventDefault();document.activeElement.blur();
+  if(e.code==='KeyS')run('save');else if(e.code==='KeyP'){if(page!=='docs')navigate('docs');window.print()}else back(e.code==='KeyY'||e.shiftKey);return;
+ }
+ if(!selection||!el('scroll')||e.target.id==='query')return;
+ if(key==='Delete'){e.preventDefault();try{applyBlock([['']],true)}catch(err){fail(err)}return}
+ if(!td||e.altKey||ctrl)return;
+ if(['ArrowDown','ArrowUp','ArrowLeft','ArrowRight','Enter'].includes(key)){
+  e.preventDefault();let [r,j]=selection.slice(2),dx=key==='ArrowLeft'?-1:key==='ArrowRight'?1:0,dy=key==='ArrowUp'||key==='Enter'&&e.shiftKey?-1:dx?0:1;
+  e.target.blur();r+=dy;j+=dx;
+  while(at(r,j)&&!at(r,j).querySelector('input')){r+=dy;j+=dx}
+  let to=at(r,j)?.querySelector('input');
+  if(to){selectCell(r,j,e.shiftKey&&key!=='Enter');to.focus();to.scrollIntoView({block:'nearest',inline:'nearest'})}
+ }
+});
+window.addEventListener('beforeunload',e=>{if(!storageOK&&dirty){e.preventDefault();e.returnValue=''}});
+render();
+</script>
+</body></html>

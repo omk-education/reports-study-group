@@ -27,7 +27,7 @@ const cdef=(key,title,kind,width=90,section='',extra={})=>({key,title,kind,width
 function columns(){
  const a=[];
  if(page==='grades'){
-  for(let c of courseList(view))a.push(cdef(c.id,c.name,'grade',view==='all'?87:109,types[c.type],{c}));
+  for(let c of courseList(view))a.push(cdef(c.id,c.name,'grade',view==='all'?87:109,types[c.type]||'За год',{c}));
   for(let j=0;j<5;j++)a.push(cdef(j,marks[j],'count',44,'Количество оценок'));
  }else if(page==='students'){
   a.push(cdef('individual','Учебный план','plan',127),cdef('note','Примечание','text',210),cdef('tools','Действия','tools',90));
@@ -40,10 +40,11 @@ function columns(){
  return a;
 }
 function showGrid(){
+ if(view==='annual'&&!P.yearSubjects?.length)view='sem';
  let attendance=page==='attendance',students=page==='students';
  let pre=page==='grades'?'<div class="stats" id="stats">'+summaryCards()+'</div>':page==='money'?'<div class="between notice"><div>Предложение для полностью заполненных строк без троек и задолженностей.<br>Повышенную и социальную укажите вручную. Проверьте назначения.</div>'+btn('suggest','Предложить по оценкам','star')+'</div>':attendance?'<div class="notice">После импорта часы находятся в «Начальных часах». При помесячном вводе укажите только дополнительные часы.</div>':'';
- let bar=page==='grades'?'<div class="tabs">'+Object.entries({sem:'Семестр',att:'Аттестация и курсовые',all:'Все оценки'}).map(([k,t])=>btn('view:'+k,t+' · '+courseList(k).length,'',view===k?'active':'')).join('')+'</div>':'';
- el('content').innerHTML=pre+'<div class="box">'+bar+'<div class="between tools"><div class="actions"><label class="find">'+icon('search')+'<input id="query" placeholder="Поиск по ФИО" value="'+esc(query)+'"></label><select id="filter" aria-label="Фильтр">'+opt({all:'Все студенты',main:'Общий план',individual:'ИУП',debt:'С долгами',empty:'Без части оценок'},filter)+'</select>'+(attendance?'<select id="period" aria-label="Период">'+opt({base:'Начальные часы',...months},period)+'</select>':'')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить · Ctrl+Z')+btn('redo','','redo','flat','Повторить · Ctrl+Y')+btn('copy','Копировать','copy')+btn('paste','Вставить','paste')+(students?btn('sort','А–Я'):attendance?btn('effort','Прилежание'):btn('fill','Заполнить'))+'</div></div>'+(page==='grades'?gradeTools():'')+'<div class="scroll '+(page==='grades'?'':'tall')+'" id="scroll"></div><div id="bottom" class="between bottom"></div></div><div id="hint"></div>';
+ let bar=page==='grades'?'<div class="tabs">'+Object.entries({sem:'Семестр',att:'Аттестация и курсовые',all:'Все оценки',...(P.yearSubjects?.length?{annual:'За год'}:{})}).map(([k,t])=>btn('view:'+k,t+' · '+courseList(k).length,'',view===k?'active':'')).join('')+'</div>':'';
+ el('content').innerHTML=pre+'<div class="box">'+bar+'<div class="between tools"><div class="actions"><label class="find">'+icon('search')+'<input id="query" placeholder="Поиск по ФИО" value="'+esc(query)+'"></label><select id="filter" aria-label="Фильтр">'+opt({all:'Все студенты',main:'Общий план',individual:'ИУП',debt:'С долгами',empty:'Без части оценок'},filter)+'</select>'+(attendance?'<select id="period" aria-label="Период">'+opt({base:'Начальные часы',...months},period)+'</select>':'')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить · Ctrl+Z')+btn('redo','','redo','flat','Повторить · Ctrl+Y')+btn('copy','Копировать','copy')+btn('paste','Вставить','paste')+(students?btn('sort','А–Я'):attendance?btn('effort','Прилежание'):btn('fill','Заполнить'))+'</div></div>'+(page==='grades'?(view==='annual'?'<div class="notice">Годовые оценки хранятся отдельно. Показатели вверху и печатные формы относятся к семестру.</div>':gradeTools()):'')+'<div class="scroll '+(page==='grades'?'':'tall')+'" id="scroll"></div><div id="bottom" class="between bottom"></div></div><div id="hint"></div>';
  drawTable();
 }
 function value(s,c){
@@ -57,7 +58,7 @@ function value(s,c){
  default:return s[c.key]||'';
  }
 }
-function cellClass(v,c){if(!v&&c.kind==='grade')return 'miss';return c.kind==='grade'||c.kind==='effort'?(['2','3','4','5'].includes(v)?'g'+v:['н/а','н/у','незач.'].includes(v)?'na':v==='зач.'?'g5':''):''}
+function cellClass(v,c){if(!v&&c.kind==='grade'&&view!=='annual')return 'miss';return c.kind==='grade'||c.kind==='effort'?(['2','3','4','5'].includes(v)?'g'+v:['н/а','н/у','незач.'].includes(v)?'na':v==='зач.'?'g5':''):''}
 function editable(s,c){return !!c&&!['count','total','tools'].includes(c.kind)&&(c.kind!=='grade'||applies(s,c.c))}
 function drawTable(keep=false){
  const wrap=el('scroll'),pos=[wrap.scrollLeft,wrap.scrollTop];selection=null;
@@ -71,7 +72,7 @@ function drawTable(keep=false){
  const nested=gridCols.some(c=>c.section),sections=[];
  for(let c of gridCols){let g=sections.at(-1);if(g&&g.t===c.section)g.n++;else sections.push({t:c.section,n:1})}
  let span=nested?' rowspan="2"':'';
- let table='<table class="grid" style="min-width:calc(var(--name) + '+(44+sum(gridCols.map(c=>c.width)))+'px)"><colgroup><col style="width:44px"><col style="width:var(--name)">'+gridCols.map(c=>'<col style="width:'+c.width+'px">').join('')+'</colgroup><thead><tr><th'+span+'>№</th><th'+span+'>ФИО студента</th>'+(nested?sections.map((g,i)=>'<th colspan="'+g.n+'" class="section '+(i%2?'alt':'')+'">'+esc(g.t)+'</th>').join('')+'</tr><tr>':'')+gridCols.map((c,j)=>'<th data-col="'+j+'" '+(c.kind==='grade'?'data-order="'+c.c.id+'"':'')+' title="'+esc(c.title)+'">'+(c.kind==='grade'?grip('columns',c.c):'')+'<div>'+esc(c.title)+'</div></th>').join('')+'</tr></thead><tbody>';
+ let table='<table class="grid" style="min-width:calc(var(--name) + '+(44+sum(gridCols.map(c=>c.width)))+'px)"><colgroup><col style="width:44px"><col style="width:var(--name)">'+gridCols.map(c=>'<col style="width:'+c.width+'px">').join('')+'</colgroup><thead><tr><th'+span+'>№</th><th'+span+'>ФИО студента</th>'+(nested?sections.map((g,i)=>'<th colspan="'+g.n+'" class="section '+(i%2?'alt':'')+'">'+esc(g.t)+'</th>').join('')+'</tr><tr>':'')+gridCols.map((c,j)=>'<th data-col="'+j+'" '+(c.kind==='grade'?'data-order="'+c.c.id+'"':'')+' title="'+esc(c.title)+'">'+(c.kind==='grade'&&view!=='annual'?grip('columns',c.c):'')+'<div>'+esc(c.title)+'</div></th>').join('')+'</tr></thead><tbody>';
  let numbers=[0,0];
  gridRows.forEach((s,r)=>{
   if(s.individual&&!gridRows[r-1]?.individual)table+='<tr class="split"><td colspan="'+(gridCols.length+2)+'"><span>Индивидуальный учебный план · '+(P.meta.include?'включён в итоги':'вне итогов')+'</span></td></tr>';
@@ -86,8 +87,8 @@ function drawTable(keep=false){
  updateBottom();
 }
 function updateBottom(){
- let st=stats(),g=page==='grades';
- if(g){el('stats').innerHTML=summaryCards();progress()}
+ let st=stats(),g=page==='grades'&&view!=='annual';
+ if(page==='grades'){el('stats').innerHTML=summaryCards();progress()}
  el('bottom').innerHTML='<span>Строк '+gridRows.length+' из '+P.students.length+' · ИУП '+P.students.filter(s=>s.individual).length+'</span><span id="selInfo"></span>'+(g?'<span>ВПУ '+st.vpu+' · Пустых оценок '+gaps().length+' · Долгов '+st.bad+'</span>':'');
  el('hint').innerHTML=(g&&gaps().length?'<div class="notice warn between">'+esc(missingMessage())+btn('review','Перейти к ячейке','arrow')+'</div>':'')+'<div class="between muted tiny"><span>'+(g?'Оценки 2–5, зач., незач., н/а, н/у (уваж.), — (не изучает). ':'')+'Выделите блок мышью или Shift + стрелки. Ctrl+C и Ctrl+V работают с Excel.</span>'+field('include','Учитывать ИУП в итогах','check')+'</div>';
 }

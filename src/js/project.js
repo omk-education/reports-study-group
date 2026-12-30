@@ -35,16 +35,19 @@ function validate(d){
  if(d?.format!=='reports-study-group'||d.version!==1||!Array.isArray(d.students)||!Array.isArray(d.subjects)||!d.meta)throw Error('Это не проект «Ведомости» версии 1.');
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const check=(v,m)=>{if(!v)throw Error('Повреждены данные проекта. '+m)};
+ if(d.digital!==undefined)check(validTeacherReport(d.digital),'Цифровой отчёт');
  for(const k of Object.keys(groupInputs))if(d.meta[k]===undefined)d.meta[k]='';
  delete d.meta.skipEmpty;delete d.meta.manualPu;
  for(let [k,v] of Object.entries(blank().meta))check(typeof d.meta[k]===typeof v,k);
  check(['1','2'].includes(d.meta.pages)&&['1','2'].includes(d.meta.term),'Параметры печати и семестра');
- for(let arr of [d.subjects,d.students]){
+ if(d.yearSubjects!==undefined)check(Array.isArray(d.yearSubjects)&&d.yearSubjects.every(c=>c.type==='annual'&&c.plan==='all'),'Годовые дисциплины');
+ for(let arr of [d.subjects,d.students,d.yearSubjects||[]]){
   check(new Set(arr.map(x=>x.id)).size===arr.length,'Повтор идентификатора');
   arr.forEach(x=>check(/^[a-zA-Z0-9-]{5,80}$/.test(x.id)&&typeof x.name==='string'&&x.name.trim(),'Наименование'));
  }
  for(let c of d.subjects)check(Object.hasOwn(types,c.type)&&Object.hasOwn(plans,c.plan),'Учебный план');
  for(let s of d.students){
+  if(s.yearGrades!==undefined)check(obj(s.yearGrades)&&Object.values(s.yearGrades).every(g=>[...marks,'','—'].includes(g)),'Годовые оценки');
   check(typeof s.individual==='boolean'&&typeof s.behavior==='string'&&typeof s.effort==='string'&&typeof s.note==='string'&&[s.grades,s.money,s.hours,s.ach].every(obj),'Строка студента');
   check(Object.values(s.grades).every(g=>[...marks,'','—'].includes(g))&&Object.values(s.hours).every(a=>Array.isArray(a)&&a.length===4&&a.every(v=>/^\d{0,6}$/.test(v)))&&[...Object.values(s.money),...Object.values(s.ach)].every(v=>typeof v==='string'&&/^\d{0,8}([.]\d{1,2})?$/.test(v)),'Оценки, пропуски или суммы');
  }
@@ -54,8 +57,8 @@ let P,storageOK=true;
 try{let raw=localStorage.getItem(storageKey);if(raw)P=validate(JSON.parse(raw))}catch{storageOK=false}
 if(!P)P=example();
 let page='grades',view='sem',query='',filter='all',period='base',doc='summary',historyBack=[],historyNext=[],dialogAction=null,gridCols=[],gridRows=[],selection=null,drag=false,dirty=false;
-const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Данные отчёта','doc'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
-const titleMap={grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
+const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Данные отчёта','doc'],teacher:['Цифровой отчёт','chart'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
+const titleMap={teacher:'Цифровой отчёт преподавателя',grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
 function notify(t){el('toast').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el('toast').textContent='',4500)}
 function modal(title,body,action,accept='Применить'){
  let m=el('modal');dialogAction=action;

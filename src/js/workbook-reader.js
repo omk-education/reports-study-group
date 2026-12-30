@@ -14,23 +14,46 @@ function zip(files,mime='application/zip'){
  let [end,w,d]=header(22);d(0,0x06054b50);w(8,central.length/2);w(10,central.length/2);d(12,cd);d(16,off);
  return new Blob([...parts,...central,end],{type:mime});
 }
-async function unzip(buffer){
+async function unzip(buffer,archive=false){
  let v=new DataView(buffer),a=new Uint8Array(buffer),u=p=>v.getUint16(p,true),d=p=>v.getUint32(p,true),pos=a.length-22;
  while(pos>=0&&pos>=a.length-65557&&d(pos)!==0x06054b50)pos--;
  if(pos<0||d(pos)!==0x06054b50)throw Error('Файл не является книгой XLSX или XLSM.');
  let n=u(pos+10),p=d(pos+16),files=new Map(),total=0;
  for(let i=0;i<n;i++){
   if(d(p)!==0x02014b50)throw Error('Повреждён архив.');
-  let name=decoder.decode(a.slice(p+46,p+46+u(p+28))),l=d(p+42),start=l+30+u(l+26)+u(l+28),size=d(p+24),method=u(p+10),check=d(p+16),raw=a.slice(start,start+d(p+20));
+  let name=decoder.decode(a.slice(p+46,p+46+u(p+28))),l=d(p+42),size=d(p+24),method=u(p+10),check=d(p+16),packed=d(p+20);
+  // Журналы Дневник.ру хранят даже небольшие размеры в дополнительном поле ZIP64.
+  if([size,packed,l].includes(0xffffffff)){
+   const end=p+46+u(p+28)+u(p+30);
+   let pos=p+46+u(p+28);
+   while(pos+4<=end&&u(pos)!==1)pos+=4+u(pos+2);
+   if(pos+4>end)throw Error('Не найдены размеры ZIP64.');
+   const limit=pos+4+u(pos+2);
+   pos+=4;
+   const expand=x=>{
+    if(x!==0xffffffff)return x;
+    if(limit>end||pos+8>limit||d(pos+4)!==0)throw Error('Недопустимый размер файла ZIP64.');
+    pos+=8;return d(pos-8);
+   };
+   size=expand(size);packed=expand(packed);l=expand(l);
+  }
+  if(d(l)!==0x04034b50)throw Error('Нет локального заголовка файла.');
+  const start=l+30+u(l+26)+u(l+28);
   p+=46+u(p+28)+u(p+30)+u(p+32);
-  if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
+  if(archive){
+   if(!/\.xlsx$/i.test(name)||name.startsWith('__MACOSX/'))continue;
+   if(files.has(name)||files.size>=40)throw Error('Повтор имени или слишком много книг в архиве.');
+  }else if(!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/[^/]+\.xml)$/.test(name))continue;
   if((total+=size)>48e6||![0,8].includes(method))throw Error('Книга слишком велика или использует неподдерживаемое сжатие.');
+  if(start+packed>a.length)throw Error('Повреждены данные архива.');
+  let raw=a.subarray(start,start+packed);
   if(method===8){
    let reader=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),out=new Uint8Array(size),o=0;
    for(;;){let x=await reader.read();if(x.done)break;if(o+x.value.length>size){reader.cancel();throw Error('Ошибка размера листа.')}out.set(x.value,o);o+=x.value.length}
    raw=out;
   }
   if(raw.length!==size||crc(raw)!==check)throw Error('Повреждены данные книги.');
+  if(archive){files.set(name,raw.slice().buffer);continue}
   let xml=decoder.decode(raw);if(/<!DOCTYPE/i.test(xml))throw Error('Недопустимый XML.');
   files.set(name,new DOMParser().parseFromString(xml,'application/xml'));
  }

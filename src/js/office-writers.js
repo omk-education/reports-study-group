@@ -34,6 +34,12 @@ function excel(tables,names){
  function style(c,fs,t,i,j){
   let vertical=c.cl==='v',bold=c.cl.includes('b')||c.cl.includes('plain')||c.cl==='line',border=c.cl.includes('plain')?0:c.cl==='line'?2:1,align=c.cl.includes('l ')||c.cl==='l'?'left':c.cl.includes('total')||c.cl==='line'?'right':'center';
   let family='Arial';
+  const format=c.fixed===1?164:c.fixed===2?2:c.fixed===0?1:0;
+  if(t?.digital){
+   fs=i<2?13:i<7?10:11;
+   if(c.cl==='courseName'||c.cl==='plain l')align='left';
+   if(i===3&&j===4)vertical=true;
+  }
   if(t?.dept){
    fs=i===0?13:10;
    if(c.cl==='plain l')align='left';
@@ -47,11 +53,11 @@ function excel(tables,names){
     if(!borders.includes(edge))borders.push(edge);border=borders.indexOf(edge);
    }
   }
-  let key=[vertical,bold,border,align,fs,c.cl.includes('stripe'),family].join();
+  let key=[vertical,bold,border,align,fs,c.cl.includes('stripe'),family,format].join();
   if(!keys.has(key)){
    let id=fonts.length;keys.set(key,id);
    fonts.push('<font>'+(bold?'<b/>':'')+'<sz val="'+fs+'"/><name val="'+family+'"/></font>');
-   formats.push('<xf numFmtId="0" fontId="'+id+'" fillId="'+(c.cl.includes('stripe')?2:0)+'" borderId="'+border+'" xfId="0" applyBorder="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="'+align+'" vertical="center" '+(vertical?'textRotation="90" ':'')+(c.cl.includes('plain')||vertical||c.cl.trim().startsWith('l')||c.cl==='line'||(t?.summary&&i>=7)||(t?.dept&&i>=5)?'shrinkToFit="1"':'wrapText="1"')+'/></xf>');
+   formats.push('<xf numFmtId="'+format+'" applyNumberFormat="1" fontId="'+id+'" fillId="'+(c.cl.includes('stripe')?2:0)+'" borderId="'+border+'" xfId="0" applyBorder="1" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="'+align+'" vertical="center" '+(vertical?'textRotation="90" ':'')+(c.cl.includes('plain')||vertical||c.cl.trim().startsWith('l')||c.cl==='line'||(t?.summary&&i>=7)||(t?.dept&&i>=5)||(t?.digital&&i>=8&&j>0)?'shrinkToFit="1"':'wrapText="1"')+'/></xf>');
   }return keys.get(key);
  }
  style(C('',1,'plain'),10);
@@ -82,6 +88,6 @@ function excel(tables,names){
  files['xl/workbook.xml']=xmlHeader+'<workbook xmlns="'+mainNS+'" xmlns:r="'+relNS+'"><sheets>'+sheets+'</sheets><definedNames>'+areas+'</definedNames><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>';
  files['xl/_rels/workbook.xml.rels']=xmlHeader+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+rels+'<Relationship Id="rStyles" Type="'+relNS+'/styles" Target="styles.xml"/></Relationships>';
 
- files['xl/styles.xml']=xmlHeader+'<styleSheet xmlns="'+mainNS+'"><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="'+borders.length+'">'+borders.join('')+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ files['xl/styles.xml']=xmlHeader+'<styleSheet xmlns="'+mainNS+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.0"/></numFmts><fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="'+borders.length+'">'+borders.join('')+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  return packageOffice(files,'xl/workbook.xml',over,'spreadsheetml.sheet');
 }

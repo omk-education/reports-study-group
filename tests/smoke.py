@@ -285,6 +285,8 @@ def test(app, work):
     app.uncheck('#hiddenSubjects')
     click('accept')
     assert js('P.subjects.length') == 1 and js('gaps().length') == 0
+    from journal_check import check_journals
+    check_journals(app, work, click, upload, download)
     assert not errors, errors
     assert not network, network
 
@@ -296,4 +298,4 @@ if __name__ == '__main__':
             test(browser.new_page(), Path(tmp))
         finally:
             browser.close()
-    print('OK · автономность, перетаскивание, свод отделения, ввод, ИУП, Excel, Word, А4, ZIP и восстановление проекта')
+    print('OK · журнал, цифровой отчёт, автономность, перетаскивание, свод отделения, ввод, ИУП, Excel, Word, А4, ZIP и восстановление проекта')

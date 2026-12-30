@@ -18,13 +18,14 @@ async function run(action){
  case 'reset':filter='all';query='';render();break;
  case 'view':view=k;render();break;
  case 'new':{
-  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div>'+(starterPlans.length?'<hr><label class="field">Готовый учебный план<select id="starter">'+opt(['Чистый проект',...starterPlans.map(t=>t.group+' · '+t.year+' · '+(t.term==='2'?'II':'I')+' семестр')],0)+'</select></label>':'')+'<p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>',()=>{
+  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div>'+(starterPlans.length?'<hr><label class="field">Готовый учебный план<select id="starter">'+opt(['Чистый проект',...starterPlans.map(t=>t.group+' · '+t.year+' · '+(t.term==='2'?'II':'I')+' семестр')],0)+'</select></label>':'')+'<p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>'+(P.digital?'<p><label><input id="keepTeacher" type="checkbox" checked>Перенести цифровой отчёт преподавателя</label></p>':''),()=>{
    const d=blank();if(el('reuse').checked){d.subjects=structuredClone(P.subjects);for(let key of ['year','specialty','college','director','department','teacher','head','genitive','leader','course','pages','include',...range(6).map(i=>'rate'+i)])d.meta[key]=P.meta[key]}
    if(+el('starter')?.value>0){
     const src=starterPlans[+el('starter').value-1];
     d.subjects=src.subjects.map(c=>subject(c.name,c.type,c.plan));
     d.meta.specialty=src.specialty;d.meta.course=src.course;d.meta.year=src.year;
    }
+   if(el('keepTeacher')?.checked)d.digital=structuredClone(P.digital);
    if(el('same').checked)d.students=ordered().map(x=>person(x.name,x.individual));
    d.meta.group=el('newName').value.trim();d.meta.course=d.meta.group.match(/^\d+/)?.[0]||d.meta.course;d.meta.term=el('newTerm').value;closeModal();replaceProject(d,'settings');
   },'Создать');
@@ -42,7 +43,14 @@ async function run(action){
   let d=validate(JSON.parse(await f.text()));ask('Открыть проект','Заменить текущие данные проектом «'+d.meta.group+'»? Студентов — '+d.students.length+', дисциплин — '+d.subjects.length+'.',()=>replaceProject(d),'Открыть');
  });break;
  case 'import':importMenu();break;
- case 'load':case 'subImport':closeModal();fileSelect(tabFiles,f=>loadTable(f,k||'subjects'));break;
+ case 'journal':chooseJournals();break;
+ case 'loadTeacher':fileSelect('.xlsx',loadTeacherFile);break;
+ case 'teacherSubjects':selectLocalFiles('.xls',loadTeacherSubjects);break;
+ case 'teacherRow':teacherEdit(k);break;
+ case 'removeLesson':removeLesson(k);break;
+ case 'teacherGroup':teacherFromGroup();break;
+ case 'teacherExcel':teacherExcel();break;
+ case 'load':case 'subImport':closeModal();fileSelect(k==='summary'?tabFiles+',.xls,.zip':tabFiles,f=>/\.(xls|zip)$/i.test(f.name)?reviewJournalFiles([f]):loadTable(f,k||'subjects'));break;
  case 'pasteNames':pasteDialog('names');break;
  case 'pasteSubjects':pasteDialog('subjects');break;
  case 'paste':pasteDialog('data');break;

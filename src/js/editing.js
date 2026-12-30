@@ -3,8 +3,8 @@ function normalize(v,kind){
  const t=String(v??'').trim(),n=norm(t);if(!t)return '';
  if(kind==='grade'){
   if(/^[2345]$/.test(t))return t;
-  if(['з','зач','зачет','зачтено','+'].includes(n))return 'зач.';
-  if(['нз','н/з','незач','незачет','незачтено'].includes(n))return 'незач.';
+  if(['з','зч','зач','зачет','зачтено','+'].includes(n))return 'зач.';
+  if(['нз','нзч','н/з','незач','незачет','незачтено'].includes(n))return 'незач.';
   if(['на','н/а','неат','неатт','неаттестован'].includes(n))return 'н/а';
   if(['ну','н/у','ну/п','н/аув','н/а(ув)'].includes(n))return 'н/у';
   if(['-','–','—','осв'].includes(n))return '—';
@@ -22,7 +22,8 @@ function normalize(v,kind){
  throw Error('Недопустимое значение «'+t.slice(0,40)+'».');
 }
 function put(s,c,v){
- if(c.kind==='grade')s.grades[c.key]=v;
+ if(c.kind==='grade'&&c.c.type==='annual')(s.yearGrades??={})[c.key]=v;
+ else if(c.kind==='grade')s.grades[c.key]=v;
  else if(c.kind==='hour')(s.hours[period]??=['','','',''])[c.key]=v;
  else if(c.kind==='money'||c.kind==='ach')s[c.kind][c.key]=v;
  else if(c.kind==='plan')s.individual=v==='ИУП';

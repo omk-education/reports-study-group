@@ -14,16 +14,25 @@ function showSubjects(){
 }
 let sorting=null;
 function peers(kind){
+ if(kind==='lessons')return P.digital.rows.map((row,i)=>({id:'lesson-'+i,name:row.title,row}));
  return kind==='students'?ordered():courseList();
 }
 function sameBlock(kind,a,b){return kind==='students'?a.individual===b.individual:a.type===b.type}
 function relocate(kind,source,target,after){
- const subject=kind!=='students',items=subject?P.subjects:P.students;
+ const subject=kind!=='students',items=kind==='lessons'?peers(kind):subject?P.subjects:P.students;
  const from=items.find(x=>x.id===source),to=items.find(x=>x.id===target);
  if(!from||!to||from===to||!sameBlock(kind,from,to))return;
  const arr=items.filter(x=>x!==from);
  arr.splice(arr.indexOf(to)+Number(after),0,from);
  if(arr.every((x,i)=>items[i]===x))return;
+ if(kind==='lessons'){
+  const box=$('.lessonTable'),top=box.scrollTop,left=box.scrollLeft;
+  change(()=>P.digital.rows=arr.map(item=>item.row));
+  $('.lessonTable').scrollTo(left,top);
+  const target=$('[data-order="lesson-'+arr.indexOf(from)+'"]');
+  target.classList.add('placed');target.querySelector('.grip').focus({preventScroll:true});
+  notify('Порядок сохранён · Ctrl+Z для отмены');return;
+ }
  const sc=el('scroll'),left=sc?.scrollLeft,top=sc?.scrollTop,win=window.scrollY;
  remember();if(subject)P.subjects=arr;else P.students=arr;save();
  if(page==='subjects')showSubjects();else drawTable();
@@ -82,7 +91,7 @@ document.addEventListener('pointerdown',e=>{
  const record=items.find(c=>c.id===source.dataset.order);
  const nodes=$$('[data-grip="'+kind+'"]').map(el=>el.closest('[data-order]'));
  const horizontal=kind==='columns';handle.setPointerCapture(e.pointerId);
- sorting={source,handle,kind,record,items,nodes,horizontal,sc:el('scroll'),sx:e.clientX,sy:e.clientY,pointer:e.pointerId};
+ sorting={source,handle,kind,record,items,nodes,horizontal,sc:el('scroll')||$('.lessonTable'),sx:e.clientX,sy:e.clientY,pointer:e.pointerId};
 });
 document.addEventListener('pointermove',e=>{
  const d=sorting;if(!d||e.pointerId!==d.pointer)return;

@@ -76,6 +76,8 @@ async function loadTable(f,mode){
  let buf=await f.arrayBuffer(),sheets;
  if(/\.xls[mx]$/i.test(f.name))sheets=await readWorkbook(buf);
  else{let t=decoder.decode(buf);if(t.includes('\uFFFD'))t=new TextDecoder('windows-1251').decode(buf);sheets=[{name:f.name,rows:parseText(t)}]}
+ if(mode==='summary'&&sheets.some(s=>journalSheet(s)))return reviewJournalFiles([f]);
+ if(mode==='summary'&&sheets.some(s=>teacherSheet(s)))return loadTeacherFile(f);
  if(sheets.length===2&&sheets[0].name==='Сводная 1'&&sheets[1].name==='Сводная 2'){
   const [a,b]=sheets, width=Math.max(...a.rows.map(r=>r.length));
   sheets=[{name:'Сводная',rows:a.rows.map((r,i)=>Array.from({length:width},(_,j)=>r[j]||'').concat(b.rows[i]||[]))}];
@@ -101,8 +103,8 @@ async function loadTable(f,mode){
    else message='Данные будут вставлены с выбранной ячейки.';
   }catch(e){error=e.message}
   let preview=rows.slice(0,9).map(r=>'<tr>'+Array.from(r.slice(0,14),v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
-  modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label>'+(rows.omitted?.length?'<div class="notice warn">Скрытые предметы без оценок 2–5 и зачётов<br>'+rows.omitted.map(esc).join('<br>')+'<br><label><input id="hiddenSubjects" type="checkbox" '+(includeHidden?'checked':'')+'>Добавить эти предметы в учебный план</label></div>':'')+'<p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит текущий проект. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
-   if(mode==='summary'){result.meta.group=el('importGroup').value.trim();replaceProject(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
+  modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label>'+(rows.omitted?.length?'<div class="notice warn">Скрытые предметы без оценок 2–5 и зачётов<br>'+rows.omitted.map(esc).join('<br>')+'<br><label><input id="hiddenSubjects" type="checkbox" '+(includeHidden?'checked':'')+'>Добавить эти предметы в учебный план</label></div>':'')+'<p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит группу, цифровой отчёт сохранится. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
+   if(mode==='summary'){result.meta.group=el('importGroup').value.trim();if(P.digital)result.digital=structuredClone(P.digital);replaceProject(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
    else if(subs)addRows(result.subjects.map(c=>[c.name,c.type,c.plan]),true,'sem');
    else if(mode==='students')addRows(rows,false,false);
    else applyBlock(rows);
@@ -112,5 +114,5 @@ async function loadTable(f,mode){
  }show();
 }
 function importMenu(){
- modal('Загрузить данные','<p>Excel XLSX, XLSM, CSV, TSV или TXT. Файлы обрабатываются на этом компьютере.</p><div class="choices">'+btn('load:summary','Сводная ведомость или таблица с ФИО','grid')+btn('load:students','Добавить список студентов','people')+btn('load:subjects','Добавить предметы и курсовые','book')+btn('load:block','Вставить файл в выбранную ячейку','paste')+'</div><hr>'+btn('template','Шаблон таблицы XLSX','down','light')+' '+btn('subTemplate','Шаблон плана XLSX','down','light'));
+ modal('Загрузить данные','<p>Дневник.ру, Excel XLSX, XLSM, CSV, TSV или TXT. Файлы обрабатываются на этом компьютере.</p><div class="choices">'+btn('journal','Электронный журнал · XLS, XLSX, ZIP','book')+btn('teacherSubjects','Преподавателю по предмету · XLS','chart')+btn('load:summary','Сводная ведомость или таблица с ФИО','grid')+btn('load:students','Добавить список студентов','people')+btn('load:subjects','Добавить предметы и курсовые','book')+btn('load:block','Вставить файл в выбранную ячейку','paste')+'</div><hr>'+btn('template','Шаблон таблицы XLSX','down','light')+' '+btn('subTemplate','Шаблон плана XLSX','down','light'));
 }

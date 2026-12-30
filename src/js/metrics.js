@@ -1,9 +1,9 @@
 const plainName=s=>s.name.split(/\s+/).slice(0,2).join(' ');
 const ordered=()=>[...P.students.filter(s=>!s.individual),...P.students.filter(s=>s.individual)];
 const counted=()=>ordered().filter(s=>!s.individual||P.meta.include);
-const courseList=(part='all')=>Object.keys(types).flatMap(t=>P.subjects.filter(c=>c.type===t&&(part==='all'||(part==='sem'?t==='sem':t!=='sem'))));
+const courseList=(part='all')=>part==='annual'?(P.yearSubjects||[]):Object.keys(types).flatMap(t=>P.subjects.filter(c=>c.type===t&&(part==='all'||(part==='sem'?t==='sem':t!=='sem'))));
 const applies=(s,c)=>c.plan==='all'||(c.plan==='individual')===s.individual;
-const grade=(s,c)=>applies(s,c)?s.grades[c.id]||'':'—';
+const grade=(s,c)=>applies(s,c)?(c.type==='annual'?s.yearGrades?.[c.id]:s.grades[c.id])||'':'—';
 const hour=(s,i)=>sum(Object.values(s.hours).map(a=>a[i]));
 const hours=s=>range(4).map(i=>hour(s,i));
 function gaps(){

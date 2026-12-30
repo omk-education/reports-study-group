@@ -1,0 +1,14 @@
+# Личные данные, проекты и результаты экспорта
+*.docx
+*.xlsx
+*.xlsm
+*.csv
+*.tsv
+*.json
+*.pdf
+*.zip
+*.log
+__pycache__/
+.venv/
+node_modules/
+artifacts/

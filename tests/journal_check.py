@@ -1,9 +1,8 @@
 """Импорт из электронной системы. Исходные данные создаются на время проверки."""
 import io
-import json
 import zipfile
 
-from openpyxl import Workbook, load_workbook
+from openpyxl import Workbook
 
 
 def table(rows):
@@ -152,55 +151,3 @@ def check_journals(app, work, click, upload, download):
         assert js('[page,period,view]') == [screen, '10', 'annual']
     click('nav:grades')
     assert js('P') == before
-
-
-    # Показатели отдельного преподавателя сохраняются независимо от данных группы.
-    subject = work/'subject.xls'
-    subject.write_text(
-        '<h5>Тестов Тест Тестович, 2026/2027 учебный год, Предмет А, 1 семестр</h5>'
-        + table([['Группа'], ['Отл', 'Хор', 'Уд', 'Неуд', 'Н/А', 'ОСВ', 'ЗЧ', 'НЗ', 'Нет оценки'],
-                 ['3т', '1-й семестр', 3, 1, 1, 0, 0, 1, 0, 0, 0, 0, '', '', '', '']]), encoding='utf-8')
-    click('import')
-    upload('teacherSubjects', subject)
-    app.wait_for_selector('#omit-0')
-    click('accept')
-    assert js('[page,view]') == ['grades', 'annual']
-    click('undo')
-    click('nav:teacher')
-    upload('teacherSubjects', subject)
-    app.wait_for_selector('#omit-0')
-    assert app.input_value('#omit-0') == '0'
-    click('accept')
-    assert js('P.digital.rows[0].marks') == [1, 1, 0, 1]
-    upload('teacherSubjects', subject)
-    app.fill('#omit-0', '1')
-    click('accept')
-    assert js('P.digital.rows[0].size') == 2
-    assert js('P.digital.rows.length') == 1
-    app.fill('[data-digital=caption]', 'Тестовая комиссия')
-    click('teacherRow:0')
-    app.fill('#tr-plan', '18')
-    app.fill('#tr-done', '16')
-    app.fill('#tr-kind', 'Э')
-    app.fill('#tr-att0', '1')
-    app.fill('#tr-att1', '1')
-    click('accept')
-    raw = download('teacherExcel')
-    book = load_workbook(io.BytesIO(raw))
-    assert len(book.worksheets) == 2
-    print_ws, calc = book.worksheets
-    assert print_ws.max_column == calc.max_column == 28
-    assert print_ws['P9'].value == 4.5 and print_ws['D9'].value == 2
-    assert calc['N11'].value == '=AVERAGE(N9:N9)'
-    assert calc['R9'].value == 1
-    assert all(w.page_setup.orientation == 'landscape' and str(w.page_setup.paperSize) == '9'
-               for w in book.worksheets)
-    file = work/'teacher.xlsx'
-    file.write_bytes(raw)
-    saved = json.loads(download('save'))
-    app.reload()
-    assert js('P') == saved
-    click('nav:teacher')
-    upload('loadTeacher', file)
-    click('accept')
-    assert js('P') == saved

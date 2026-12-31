@@ -1,6 +1,7 @@
-// Отчёт преподавателя охватывает несколько групп и хранится вместе с проектом.
+// Один отчёт ЦМК за семестр может содержать несколько дисциплин и групп.
 function newDigital(){
- return {name:'',caption:'',year:P.meta.year,term:P.meta.term,rows:[]};
+ const now=new Date(),start=now.getFullYear()-Number(now.getMonth()<7);
+ return {name:'',caption:'',year:start+'-'+(start+1),term:now.getMonth()<7?'2':'1',rows:[]};
 }
 const teacherSheet=s=>/отч[её]т.*комиссии/i.test(s.rows[0]?.[0])&&/преподавателя/i.test(s.rows[3]?.[0]);
 const teachNumber=v=>v==null||v===''?null:Number(v);
@@ -32,7 +33,7 @@ function overallStats(rows,key){
  return data.length?range(7).map(i=>sum(data.map(s=>s[i]))/data.length):[];
 }
 const percentTeacher=x=>x==null?'—':Math.round(x)+'%';
-const teacherData=()=>P.digital||newDigital();
+const teacherData=()=>P.digital;
 function storeTeacher(d,refresh=true){
  if(!validTeacherReport(d))throw Error('Проверьте значения отчёта. Часы и количество оценок должны быть целыми неотрицательными числами.');
  change(()=>P.digital=d,refresh);
@@ -47,14 +48,14 @@ function showTeacher(){
   [r.plan??'—',r.done??'—',r.size??'—',...r.marks,percentTeacher(stat[4]),percentTeacher(stat[5]),stat[6]?.toFixed(1).replace('.',',')??'—',r.kind||'—',r.kind?r.att.join(' / '):'—'].map(x=>'<td>'+esc(x)+'</td>').join('')+
   '<td>'+btn('removeLesson:'+i,'','trash','flat','Удалить строку')+'</td></tr>';
  }).join('');
- el('content').innerHTML='<div class="teacher"><section class="box pad"><div class="fields">'+
+ el('content').innerHTML='<div class="teacher"><section class="box pad"><h2>Преподаватель и период</h2><div class="fields">'+
   field('name','Преподаватель','Фамилия И.О.')+field('caption','Цикловая методическая комиссия','Преподавателей дисциплин…')+
   field('year','Учебный год','2026-2027')+field('term','Семестр','')+'</div></section>'+
-  '<div class="box"><div class="between tools"><div class="actions">'+btn('teacherSubjects','По предмету · XLS','up','light')+btn('teacherGroup','Из текущей группы','people')+btn('teacherRow','Добавить строку','plus')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
+  '<div class="box"><div class="between tools"><div class="actions">'+btn('teacherRow','Добавить строку','plus','light')+btn('teacherSubjects','По предмету · XLS','up')+btn('teacherGroup','Из группы · JSON','people')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
   (rows.length?'<div class="lessonTable"><table><thead><tr>'+['№','Дисциплина и группа','План','Факт','Чел.','5','4','3','2, н/а','ПУ','КПУ','С/А','ПА','5 / 4 / 3 / 2',''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+preview+'</tbody></table></div>'+
    '<div class="between pad"><b>Строк · '+rows.length+'　 Часов · '+sum(rows.map(r=>r.done))+' из '+sum(rows.map(r=>r.plan))+'</b><span>'+(details?'<span class="bad">Проверить строк — '+details+'</span>':'ПУ '+percentTeacher(stats[4])+'　 КПУ '+percentTeacher(stats[5]))+'</span></div>':
-   '<div class="empty"><div class="tile">'+icon('chart')+'</div><h2>Заполните отчёт по дисциплинам</h2><p>Откройте цифровой отчёт XLSX или выберите сразу несколько файлов Дневник.ру «Преподавателю по предмету».</p></div>')+
-   '</div><p class="muted tiny">Перетащите строку за маркер слева или нажмите название для изменения часов и оценок. Итоги по дисциплинам усредняются на расчётном листе. Строки хранятся в проекте и не меняются при редактировании сводной. Для обновления повторите загрузку.</p></div>';
+   '<div class="empty"><div class="tile">'+icon('chart')+'</div><h2>Дисциплины и группы</h2><p>Добавьте строку вручную, загрузите выгрузки Дневник.ру или выберите проект группы. Для продолжения готового отчёта используйте «Открыть XLSX».</p></div>')+
+   '</div><p class="muted tiny">Перетащите строку за маркер слева или нажмите название для изменения часов и оценок. Итоги по дисциплинам усредняются на расчётном листе. Для обновления оценок из группы повторите импорт.</p></div>';
  $('[data-act=teacherExcel]').disabled=!rows.length||!!details;
  $$('[data-digital]').forEach(x=>x.onchange=()=>{
   const copy=structuredClone(teacherData());
@@ -103,7 +104,7 @@ function teacherFromWorkbook(sheets){
 }
 function importTeacher(d){
  const box=$('.lessonTable'),pos=[box?.scrollLeft||0,box?.scrollTop||0];
- storeTeacher(d,page==='teacher');
+ storeTeacher(d);
  $('.lessonTable')?.scrollTo(...pos);
  notify('Цифровой отчёт обновлён · строк '+d.rows.length);
 }
@@ -148,30 +149,7 @@ async function loadTeacherSubjects(files){
  d.year=first.year;d.term=first.term;d.name||=teacherShort(first.teacher);
  reviewTeacherRows(d,choices);
 }
-function teacherFromGroup(){
- const d=structuredClone(teacherData());
- if(journalYear(d.year)!==journalYear(P.meta.year)||d.term!==P.meta.term)throw Error('Сначала проверьте период цифрового отчёта и группы.');
- const distribution=c=>{
-  const grades=counted().map(s=>grade(s,c)).filter(g=>g!=='—');
-  const marks=['5','4','3','2'].map(m=>grades.filter(g=>g===m).length);
-  const number=v=>grades.filter(g=>g===v).length;
-  marks[3]+=number('н/а');
-  return {size:grades.length,marks,na:number('н/а'),free:number('н/у'),pass:number('зач.'),fail:number('незач.'),empty:number('')};
- };
- const choices=courseList('sem').map(c=>{
-  const exams=courseList('att').filter(t=>sameDiscipline(t.name,c.name));
-  const result={...distribution(c),name:c.name,group:group()};
-  if(exams.length===1){
-   const t=exams[0],a=distribution(t);
-   if(a.size&&a.size===sum(a.marks)){result.att=a.marks;result.kind={credit:'ДЗ',exam:'Э',course:'КР',practice:'П'}[t.type]}
-  }
-  return result;
- });
- if(!choices.length||!counted().length)throw Error('Заполните семестровые оценки группы.');
- reviewTeacherRows(d,choices,true);
-}
-
-function reviewTeacherRows(d,choices,manual=false){
+function reviewTeacherRows(d,choices,manual=false,demo=false){
  const actions={skip:'Пропустить',add:'Добавить строку'};
  const content=choices.map((x,i)=>{
   const options={...actions};
@@ -203,7 +181,7 @@ function reviewTeacherRows(d,choices,manual=false){
   return {key,omit,marks,size:x.size-omit,old:d.rows[key]};
  };
  modal('Сверка дисциплин · '+d.year+' · '+d.term+' семестр',
- (manual&&P.demo?'<div class="notice warn">Выбрана учебная группа с вымышленными данными.</div>':'')+'<p>'+esc(d.name||'Укажите преподавателя в отчёте')+'. Выберите строку для обновления или добавьте новую. Существующие часы и названия сохраняются. Н/А входит в «2, н/а».</p>'+content,()=>{
+ (manual&&demo?'<div class="notice warn">Выбрана учебная группа с вымышленными данными.</div>':'')+'<p>'+esc(d.name||'Укажите преподавателя в отчёте')+'. Выберите строку для обновления или добавьте новую. Существующие часы и названия сохраняются. Н/А входит в «2, н/а».</p>'+content,()=>{
   const keys=new Set(),copy=structuredClone(d);
   for(const [i,x] of choices.entries()){
    const {key,omit,marks,size,old}=values(i);

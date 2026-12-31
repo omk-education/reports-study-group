@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Ведомости · Учебная группа</title>
+<title>Сводная ведомость · Классный руководитель</title>
 <style>
-/* @include css/base.css */
+/* @include shared/base.css */
+/* @include shared/dialogs.css */
+/* @include shared/drag.css */
 /* @include css/tables.css */
 /* @include css/dialogs-preview.css */
 /* @include css/workspace.css */
@@ -21,7 +23,11 @@
 <input type="file" id="file" hidden>
 <datalist id="chooseBehavior"><option value="прим."><option value="удовл."><option value="неудовл."></datalist>
 <script>
-/* @include js/ui-helpers.js */
+/* @include shared/ui-helpers.js */
+/* @include shared/local.js */
+/* @include shared/matching.js */
+/* @include shared/tables.js */
+/* @include shared/drag.js */
 /* @include js/project.js */
 /* @include js/metrics.js */
 /* @include js/screen.js */
@@ -29,18 +35,17 @@
 /* @include js/ordering.js */
 /* @include js/grid.js */
 /* @include js/editing.js */
-/* @include js/workbook-reader.js */
+/* @include shared/workbook-reader.js */
 /* @include js/import.js */
 /* @include js/journal.js */
 /* @include js/journal-review.js */
-/* @include js/teacher.js */
-/* @include js/teacher-sheet.js */
 /* @include js/group-forms.js */
 /* @include js/summary.js */
 /* @include js/print-layout.js */
 /* @include js/department.js */
 /* @include js/export-screen.js */
-/* @include js/office-writers.js */
+/* @include shared/excel.js */
+/* @include js/word.js */
 /* @include js/downloads.js */
 /* @include js/actions.js */
 /* @include js/events.js */

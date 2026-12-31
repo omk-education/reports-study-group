@@ -1,6 +1,3 @@
-function download(blob,name){
- const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name.replace(/[\\/:*?"<>|\x00-\x1f]/g,'-');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000)
-}
 const suffix=()=>group()+' '+P.meta.year+' '+term()+' семестр';
 const docs={summary:['Успеваемость и посещаемость','XLSX','grid'],grades:['Ведомость с оценками','DOCX','book'],grant:['Ведомость на стипендии','DOCX','bag'],report:['Отчёт руководителя','DOCX','doc'],debt:['Академическая задолженность','DOCX','clock'],absence:['Пропуски по месяцам','XLSX','clock'],positive:['Позитивная активность','XLSX','star']};
 // Структура форм за 2026–2027 учебный год. В модели нет персональных данных из исходных документов.

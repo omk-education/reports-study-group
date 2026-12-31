@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.build import OUTPUT, SRC, assemble
+from scripts.build import OUTPUT, TEACHER_OUTPUT, SRC, assemble
 
 
 class BuildTests(unittest.TestCase):
@@ -22,6 +22,21 @@ class BuildTests(unittest.TestCase):
         self.assertNotIn(b"<script src=", html)
         self.assertNotIn(b"<link ", html)
         self.assertIn(b"const starterPlans=[];", html)
+
+    def test_independent_projects(self):
+        teacher = assemble(app="teacher")
+        self.assertEqual(teacher, TEACHER_OUTPUT.read_bytes())
+        self.assertNotIn(b"/* @include", teacher)
+        self.assertEqual(teacher.count(b"<script>"), 1)
+        self.assertNotIn(b"<script src=", teacher)
+        self.assertNotIn(b"<link ", teacher)
+        self.assertIn(b"function teacherExcel(", teacher)
+        self.assertNotIn(b"function teacherExcel(", assemble())
+        for forbidden in (b"starterPlans", b"function showGrid(", b"function scholarship(",
+                          b"function reportText(", b"study.group.independent.v1"):
+            self.assertNotIn(forbidden, teacher)
+        with self.assertRaises(ValueError):
+            assemble(plans=self.root / "private.json", app="teacher")
 
     def test_manifest(self):
         copy = self.root / "src"

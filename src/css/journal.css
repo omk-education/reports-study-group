@@ -1,4 +1,4 @@
-.journal summary,.teacher details summary{cursor:pointer;color:var(--blue);font-weight:600;padding:8px 0}
+.journal summary{cursor:pointer;color:var(--blue);font-weight:600;padding:8px 0}
 dialog:has(.journal){width:min(980px,96vw)}
 .journal .fields{margin:0}.journal details{margin-bottom:10px}.journal .notice{font-size:13px;margin:6px 0;padding:9px 13px}
 .journalTable{max-height:34vh;overflow:auto;border:1px solid var(--line);border-radius:8px}
@@ -9,16 +9,3 @@ dialog:has(.journal){width:min(980px,96vw)}
 #journalStats{display:flex;gap:12px 26px;flex-wrap:wrap;font-size:13px;background:#edf4ff;padding:11px 15px;border-radius:8px;color:#234a90}
 #journalWarnings ul{max-height:152px;overflow:auto}
 @media(max-width:675px){.journalTable table{min-width:660px}.journalTable table:not(:has(th)){min-width:385px}.journal .fields{gap:7px}dialog .body{padding:12px}}
-.teacher .fields{grid-template-columns:1.3fr 2fr 150px 100px;margin:0}
-.teacherVector{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:14px 0}
-.lessonTable{overflow:auto;max-height:56vh}.lessonTable table{font-variant-numeric:tabular-nums;font-size:13px}
-.lessonTable td,.lessonTable th{text-align:center;padding:9px 7px;white-space:nowrap}
-.lessonTable th{position:sticky;top:0;background:#f0f5fc;color:#355078;z-index:1}
-.lessonTable tr.beforeRow td{box-shadow:inset 0 3px var(--blue)}.lessonTable tr.afterRow td{box-shadow:inset 0 -3px var(--blue)}
-.lessonTable .serial{gap:2px}.lessonTable td:nth-child(2){min-width:215px;width:40%;text-align:left;white-space:normal}
-.lessonTable .titleLink{color:var(--blue);white-space:normal;text-align:left;justify-content:flex-start;padding:2px 0;min-height:26px;line-height:1.35}
-.lessonTable small{display:block}.lessonTable tr:hover{background:#f8fbff}
-.subjectReview{border-top:1px solid var(--line);padding:13px 0}.subjectReview input{width:72px;margin:6px}
-.subjectReview .row{flex-wrap:wrap;font-size:13px}.subjectReview p{margin-block:5px}
-@media(max-width:1130px){.teacher .fields{grid-template-columns:1fr 1fr}}
-@media(max-width:650px){.teacher .fields{grid-template-columns:100%}.teacher .tools,.teacher .actions{flex-wrap:wrap}.teacherVector{grid-template-columns:1fr 1fr}}

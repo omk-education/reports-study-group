@@ -1,10 +1,4 @@
 // Пока открыт мастер, все изменения существуют только в отдельной копии.
-function selectLocalFiles(accept,onFiles){
- const input=document.createElement('input');
- input.type='file';input.multiple=true;input.accept=accept;
- input.onchange=()=>{if(input.files.length)onFiles([...input.files]).catch(fail)};
- input.click();
-}
 function chooseJournals(){
  selectLocalFiles('.xls,.xlsx,.zip',reviewJournalFiles);
 }
@@ -13,7 +7,7 @@ async function reviewJournalFiles(files){
  const owner=el('readingJournal');
  if(files[0]?.size<2e6&&files.every(f=>/\.xls$/i.test(f.name))&&/преподавателю по предмету/i.test(await files[0].text())){
   if(!owner.isConnected||!el('modal').open)return;
-  return loadTeacherSubjects(files);
+  closeModal();throw Error('Выгрузку по предмету откройте в приложении преподавателя.');
  }
  const data=await journalSources(files);
  if(!owner.isConnected||!el('modal').open)return;
@@ -31,7 +25,6 @@ async function reviewJournalFiles(files){
   const filtered=parts.filter(p=>(!p.term||p.term===term)&&(!p.year||p.year===year));
   const canMerge=!P.demo&&(same||!P.meta.group&&!P.students.length)&&journalYear(P.meta.year)===year&&P.meta.term===term;
   const base=canMerge?structuredClone(P):blank();
-  if(!canMerge&&P.digital)base.digital=structuredClone(P.digital);
   if(!canMerge||!base.meta.group){
    base.meta.group=options[key].replace(/^(\d+)\s*/,'$1 ').trim().toUpperCase();
    base.meta.course=key.match(/^\d+/)?.[0]||'1';

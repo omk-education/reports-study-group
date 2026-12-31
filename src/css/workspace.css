@@ -12,19 +12,12 @@ h1{font-size:24px}.box{border-radius:11px}.stats{gap:12px;margin-bottom:14px}.st
 .grid tr:focus-within td.name,.grid tr:hover td.name,.grid th.currentHeader{background:#e5efff!important;color:#164bab}
 .grid td.chosen{box-shadow:inset 0 0 0 1px #98baf3}.grid td.chosen input:focus{box-shadow:inset 0 0 0 2px var(--blue)}
 .grid .serial{justify-content:flex-start;gap:0;font-size:12px}
-.serial{display:flex;align-items:center;gap:6px;color:#63758d;font-variant-numeric:tabular-nums}
-.grip{border:0;border-radius:4px;padding:0;min-height:28px;width:21px;color:#98a7bb;background:transparent;cursor:grab;touch-action:none;flex:none}
-.grip svg{width:15px;height:17px;pointer-events:none}.grip:hover,.grip:focus-visible,.moving .grip{color:var(--blue);background:#dbe9ff}
 .grid th .grip{display:flex;width:100%;height:17px;min-height:17px;margin:0 auto 2px}.grid th .grip svg{transform:rotate(90deg)}
 .grid th[data-col]{height:80px;padding-bottom:4px!important}.grid th[data-col] div{font-weight:550;line-height:1.16;text-wrap:pretty;letter-spacing:-.1px}.grid th[data-order] div{padding-top:2px}.grid th[data-order]{padding-inline:3px!important}
 .grid th:has(.grip){vertical-align:top}.grid .section{overflow:hidden}
 .grid tr.beforeRow td,.subject.beforeRow{box-shadow:inset 0 3px var(--blue)!important}
 .grid tr.afterRow td,.subject.afterRow{box-shadow:inset 0 -3px var(--blue)!important}
 .grid th.beforeCol{box-shadow:inset 3px 0 var(--blue)!important}.grid th.afterCol{box-shadow:inset -3px 0 var(--blue)!important}
-.moving{opacity:.52}body.sorting,body.sorting *{cursor:grabbing!important;user-select:none!important}
-.dragLabel{position:fixed;inset:0 auto auto 0;z-index:100;pointer-events:none;max-width:min(330px,90vw);padding:10px 16px;background:#1a3761;color:white;font-weight:600;box-shadow:0 8px 26px #152b4930;border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes placed{0%{background:#d9ebff}100%{background:transparent}}
-.placed,.placed td{animation:placed .75s ease-out}
 .plan{overflow:hidden}.planLabels,.subject{display:grid;grid-template-columns:52px minmax(0,1fr) 180px 145px 80px;gap:10px;align-items:center;padding:6px 15px;margin:0}
 .planLabels{font-size:12px;color:#536980;border-top:1px solid var(--line);font-weight:600;padding-block:10px}
 .plan .blockTitle{padding:4px 16px;background:#f0f5fc;border-block:1px solid #dfe7f3;font-weight:600;color:#294f87;font-size:13px}

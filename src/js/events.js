@@ -91,5 +91,4 @@ document.addEventListener('keydown',e=>{
   if(to){selectCell(r,j,e.shiftKey&&key!=='Enter');to.focus();to.scrollIntoView({block:'nearest',inline:'nearest'})}
  }
 });
-window.addEventListener('beforeunload',e=>{if(!storageOK&&dirty){e.preventDefault();e.returnValue=''}});
 render();

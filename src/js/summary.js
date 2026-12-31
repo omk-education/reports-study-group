@@ -1,12 +1,3 @@
-// Общая модель таблиц для печати, Excel и Word. Размеры в миллиметрах.
-function sheet(land=true,fs=9){
- const width=land?277:190,height=land?190:277;
- return {land,width,height,fs,rows:[],before:[],after:[],widths:[],titles:0};
-}
-function cell(v='',span=1,cl='',down=1,formula=''){return {v,span,cl,down,formula}}
-const C=cell;
-const scale=(a,w)=>a.map(v=>v*w/sum(a));
-function add(t,h,cells){t.rows.push({h,cells:cells.map(c=>typeof c==='object'?c:C(c))})}
 function groups(a){let g=[];for(let t of a){if(g.at(-1)?.t===t)g.at(-1).n++;else g.push({t,n:1})}return g}
 function summarySheets(){
  const m=P.meta,cs=courseList(),two=m.pages==='2',all=ordered(),included=counted(),tot=stats(),len=cs.length,normal=all.filter(s=>!s.individual).length;

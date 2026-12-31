@@ -30,12 +30,12 @@ function example(){
 }
 // В автономную поставку можно включить справочники без студентов.
 const starterPlans=[];
-const storageKey='study.group.offline.v1';
+const storageKey='study.group.independent.v1',legacyKey='study.group.offline.v1';
 function validate(d){
  if(d?.format!=='reports-study-group'||d.version!==1||!Array.isArray(d.students)||!Array.isArray(d.subjects)||!d.meta)throw Error('Это не проект «Ведомости» версии 1.');
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
  const check=(v,m)=>{if(!v)throw Error('Повреждены данные проекта. '+m)};
- if(d.digital!==undefined)check(validTeacherReport(d.digital),'Цифровой отчёт');
+ delete d.digital; // Из прежнего общего файла загружается только проект группы.
  for(const k of Object.keys(groupInputs))if(d.meta[k]===undefined)d.meta[k]='';
  delete d.meta.skipEmpty;delete d.meta.manualPu;
  for(let [k,v] of Object.entries(blank().meta))check(typeof d.meta[k]===typeof v,k);
@@ -53,33 +53,17 @@ function validate(d){
  }
  return d;
 }
-let P,storageOK=true;
-try{let raw=localStorage.getItem(storageKey);if(raw)P=validate(JSON.parse(raw))}catch{storageOK=false}
+let legacyReport=false;
+try{
+ const current=localStorage.getItem(storageKey),legacy=localStorage.getItem(legacyKey);
+ if(current||legacy)P=validate(JSON.parse(current||legacy));
+ if(legacy)legacyReport=!!JSON.parse(legacy)?.digital;
+}catch{storageOK=false}
 if(!P)P=example();
 let planScope='all',reportSection='movement';
-let page='grades',view='sem',query='',filter='all',period='base',doc='summary',historyBack=[],historyNext=[],dialogAction=null,gridCols=[],gridRows=[],selection=null,drag=false,dirty=false;
-const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Отчёт руководителя','doc'],teacher:['Цифровой отчёт','chart'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
-const titleMap={teacher:'Цифровой отчёт преподавателя',grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
-function notify(t){el('toast').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el('toast').textContent='',4500)}
-function modal(title,body,action,accept='Применить'){
- let m=el('modal');dialogAction=action;
- m.innerHTML='<div class="between head"><h2>'+esc(title)+'</h2>'+btn('close','','close','flat','Закрыть')+'</div><div class="body">'+body+'<p class="bad" role="alert" id="err"></p></div>'+(action?'<div class="end">'+btn('close','Отмена')+btn('accept',accept,'','primary')+'</div>':'');
- if(!m.open)m.showModal();m.scrollTop=0;
-}
-function closeModal(){el('modal').close();dialogAction=null}
-function fail(e){let text=e.message||String(e);if(el('modal').open)el('err').textContent=text;else notify(text)}
-function ask(title,body,fn,label){modal(title,'<p>'+esc(body)+'</p>',()=>{closeModal();fn()},label)}
-function remember(){historyBack.push(JSON.stringify(P));if(historyBack.length>45)historyBack.shift();historyNext=[]}
-function save(){
- dirty=true;
- try{localStorage.setItem(storageKey,JSON.stringify(P));storageOK=true}catch{storageOK=false}
- updateState();
-}
-function updateState(){
- if(el('status'))el('status').innerHTML=storageOK?(dirty?'Черновик сохранён':'Локальный проект'):'Нет автосохранения';
- for(const [a,arr] of [['undo',historyBack],['redo',historyNext]]){const b=$('[data-act="'+a+'"]');if(b)b.disabled=!arr.length}
-}
-function change(fn,refresh=true){remember();fn();save();if(refresh)render()}
+let page='grades',view='sem',query='',filter='all',period='base',doc='summary',gridCols=[],gridRows=[],selection=null,drag=false;
+const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Отчёт руководителя','doc'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
+const titleMap={grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
 function replaceProject(d,dest='grades'){validate(d);change(()=>{P=d;page=dest;query='';filter='all';period='base';view='sem';doc='summary';planScope='all';reportSection='movement'})}
 // Импорт данных сохраняет рабочий экран. Сброс навигации нужен при открытии проекта.
 function applyImport(d){
@@ -97,4 +81,3 @@ function applyImport(d){
  });
  if(same)el('scroll')?.scrollTo(...pos);
 }
-function back(next){let a=next?historyNext:historyBack,b=next?historyBack:historyNext;if(!a.length)return;b.push(JSON.stringify(P));P=JSON.parse(a.pop());save();render()}

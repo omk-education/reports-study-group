@@ -1,4 +1,3 @@
-function norm(t){return String(t??'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.\s]/g,'')}
 function normalize(v,kind){
  const t=String(v??'').trim(),n=norm(t);
  if(kind==='name'){

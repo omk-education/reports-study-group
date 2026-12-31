@@ -29,17 +29,6 @@ function documentModel(id){
  }
  return [t];
 }
-function layout(t){
- let grid=t.rows.map(()=>Array(t.widths.length).fill(null));
- t.rows.forEach((row,i)=>{
-  let x=0;for(let c of row.cells){
-   while(x<t.widths.length&&grid[i][x])x++;
-   if(x+c.span>t.widths.length)throw Error('Не удалось разместить строку '+(i+1));
-   for(let y=i;y<i+c.down;y++)for(let j=x;j<x+c.span;j++)grid[y][j]={...c,dx:j-x,dy:y-i};
-   x+=c.span;
-  }
- });return grid;
-}
 function tableHTML(t){
  const g=layout(t);
  return '<table class="paper '+(t.form||'')+(t.summary?' summary':'')+'"  style="font-size:'+t.fs+'pt"><colgroup>'+t.widths.map(w=>'<col style="width:'+w+'mm">').join('')+'</colgroup>'+g.map((row,i)=>'<tr style="height:'+t.rows[i].h+'mm">'+row.map((c,j)=>{

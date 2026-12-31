@@ -1,10 +1,5 @@
 function navigate(to){page=to;query='';filter='all';render();window.scrollTo(0,0)}
 
-function inputDialog(title,label,fn,value='',extra=''){
- modal(title,'<label class="field">'+esc(label)+'<input id="single" value="'+esc(value)+'"></label>'+extra,()=>{
-  const v=el('single').value.trim();if(!v)throw Error('Заполните поле.');fn(v);closeModal();
- });el('single').focus();el('single').select();
-}
 async function run(action){
  const [a,k]=action.split(':'),s=P.students.find(s=>s.id===k),c=P.subjects.find(c=>c.id===k);
  switch(a){
@@ -25,14 +20,13 @@ async function run(action){
  case 'planScope':planScope=k;showSubjects();updateState();break;
  case 'view':view=k;render();break;
  case 'new':{
-  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div>'+(starterPlans.length?'<hr><label class="field">Готовый учебный план<select id="starter">'+opt(['Чистый проект',...starterPlans.map(t=>t.group+' · '+t.year+' · '+(t.term==='2'?'II':'I')+' семестр')],0)+'</select></label>':'')+'<p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>'+(P.digital?'<p><label><input id="keepTeacher" type="checkbox" checked>Перенести цифровой отчёт преподавателя</label></p>':''),()=>{
+  modal('Новый проект','<p>Текущая группа будет заменена. Сохраните её в JSON, если нужно вернуться к ней позже.</p><div class="fields"><label class="field">Группа<input id="newName" placeholder="Например, 2 ИС"></label><label class="field">Семестр<select id="newTerm">'+opt({1:'I',2:'II'},blank().meta.term)+'</select></label></div>'+(starterPlans.length?'<hr><label class="field">Готовый учебный план<select id="starter">'+opt(['Чистый проект',...starterPlans.map(t=>t.group+' · '+t.year+' · '+(t.term==='2'?'II':'I')+' семестр')],0)+'</select></label>':'')+'<p><label><input id="reuse" type="checkbox">Перенести учебный план и реквизиты</label></p><label><input id="same" type="checkbox">Перенести студентов без оценок и пропусков</label>',()=>{
    const d=blank();if(el('reuse').checked){d.subjects=structuredClone(P.subjects);for(let key of ['year','specialty','college','director','department','teacher','head','genitive','leader','course','pages','include',...range(6).map(i=>'rate'+i)])d.meta[key]=P.meta[key]}
    if(+el('starter')?.value>0){
     const src=starterPlans[+el('starter').value-1];
     d.subjects=src.subjects.map(c=>subject(c.name,c.type,c.plan));
     d.meta.specialty=src.specialty;d.meta.course=src.course;d.meta.year=src.year;
    }
-   if(el('keepTeacher')?.checked)d.digital=structuredClone(P.digital);
    if(el('same').checked)d.students=ordered().map(x=>person(x.name,x.individual));
    d.meta.group=el('newName').value.trim();d.meta.course=d.meta.group.match(/^\d+/)?.[0]||d.meta.course;d.meta.term=el('newTerm').value;closeModal();replaceProject(d,'settings');
   },'Создать');
@@ -45,18 +39,19 @@ async function run(action){
   el('newName').focus();break}
  case 'demo':ask('Учебный пример','Заменить текущий проект вымышленными данными?',()=>replaceProject(example()),'Открыть');break;
  case 'save':download(new Blob([JSON.stringify(P,null,2)],{type:'application/json'}),'Проект '+suffix()+'.json');dirty=false;updateState();notify('Проект выгружен в JSON');break;
+ case 'legacy':{
+  const raw=localStorage.getItem(legacyKey);
+  if(!raw||!JSON.parse(raw)?.digital)throw Error('Старый черновик не найден.');
+  download(new Blob([raw],{type:'application/json'}),'Прежний общий проект.json');break}
  case 'open':fileSelect('.json',async f=>{
   if(f.size>20e6)throw Error('Слишком большой файл.');
-  let d=validate(JSON.parse(await f.text()));ask('Открыть проект','Заменить текущие данные проектом «'+d.meta.group+'»? Студентов — '+d.students.length+', дисциплин — '+d.subjects.length+'.',()=>replaceProject(d),'Открыть');
+  const raw=JSON.parse(await f.text());
+  if(raw?.format==='reports-study-teacher')throw Error('Это цифровой отчёт. Откройте его в приложении преподавателя.');
+  const legacy=raw?.digital?'Из прежнего проекта будет взята только группа. Для переноса цифрового отчёта откройте исходный JSON в приложении преподавателя. ':'';
+  let d=validate(raw);ask('Открыть проект',legacy+'Заменить текущие данные проектом «'+d.meta.group+'»? Студентов — '+d.students.length+', дисциплин — '+d.subjects.length+'.',()=>replaceProject(d),'Открыть');
  });break;
  case 'import':importMenu();break;
  case 'journal':chooseJournals();break;
- case 'loadTeacher':fileSelect('.xlsx',loadTeacherFile);break;
- case 'teacherSubjects':selectLocalFiles('.xls',loadTeacherSubjects);break;
- case 'teacherRow':teacherEdit(k);break;
- case 'removeLesson':removeLesson(k);break;
- case 'teacherGroup':teacherFromGroup();break;
- case 'teacherExcel':teacherExcel();break;
  case 'load':case 'subImport':closeModal();fileSelect(k==='summary'?tabFiles+',.xls,.zip':tabFiles,f=>/\.(xls|zip)$/i.test(f.name)?reviewJournalFiles([f]):loadTable(f,k||'subjects'));break;
  case 'pasteNames':case 'addPerson':rosterPanel(a==='pasteNames');break;
  case 'addRoster':commitRoster();break;

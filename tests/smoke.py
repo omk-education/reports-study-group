@@ -291,6 +291,8 @@ def test(app, work):
     assert js('P.subjects.length') == 1 and js('gaps().length') == 0
     from journal_check import check_journals
     check_journals(app, work, click, upload, download)
+    from teacher_check import check_teacher
+    check_teacher(app, work, click, upload, download, drag)
     assert not errors, errors
     assert not network, network
 

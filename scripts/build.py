@@ -8,7 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 OUTPUT = ROOT / "dist/reports-study-group.html"
-INCLUDE = re.compile(r"^/\* @include ((?:css|js)/[a-z0-9-]+\.(?:css|js)) \*/\n", re.MULTILINE)
+TEACHER_OUTPUT = ROOT / "dist/reports-study-teacher.html"
+TARGETS = {
+    "group": ("index.html", ("js", "css", "shared"), OUTPUT),
+    "teacher": ("teacher/index.html", ("teacher", "shared"), TEACHER_OUTPUT),
+}
+INCLUDE = re.compile(r"^/\* @include ((?:css|js|shared|teacher)/[a-z0-9-]+\.(?:css|js)) \*/\n", re.MULTILINE)
 PLANS = "const starterPlans=[];"
 
 
@@ -34,8 +39,11 @@ def read_plans(path):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003C")
 
 
-def assemble(source=SRC, plans=None):
-    template = (source / "index.html").read_text(encoding="utf-8")
+def assemble(source=SRC, plans=None, app="group"):
+    manifest, folders, _ = TARGETS[app]
+    if plans is not None and app != "group":
+        raise ValueError("Справочник планов относится к проекту группы")
+    template = (source / manifest).read_text(encoding="utf-8")
     used = set()
 
     def include(match):
@@ -54,9 +62,10 @@ def assemble(source=SRC, plans=None):
 
     html = INCLUDE.sub(include, template)
     expected = {p.relative_to(source).as_posix()
-                for kind in ("js", "css") for p in (source / kind).rglob(f"*.{kind}")}
+                for folder in folders for p in (source / folder).rglob("*")
+                if p.suffix in (".js", ".css")}
     if not used or used != expected or "/* @include" in html:
-        raise ValueError(f"Проверьте включения в src/index.html. Расхождения {sorted(used ^ expected)}")
+        raise ValueError(f"Проверьте включения в src/{manifest}. Расхождения {sorted(used ^ expected)}")
     if plans is not None:
         if html.count(PLANS) != 1:
             raise ValueError("Не найдено место для справочника")
@@ -67,12 +76,18 @@ def assemble(source=SRC, plans=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plans", type=Path, help="Локальный справочник дисциплин в JSON")
-    parser.add_argument("--output", type=Path, default=OUTPUT, help="Выходной HTML")
+    parser.add_argument("--app", choices=list(TARGETS), help="Собрать только выбранное приложение")
+    parser.add_argument("--output", type=Path, help="Путь для одной сборки, по умолчанию группы")
     args = parser.parse_args()
-    data = assemble(plans=args.plans)
-    args.output.parent.mkdir(exist_ok=True, parents=True)
-    args.output.write_bytes(data)
-    print(f"{hashlib.sha256(data).hexdigest()}  {args.output.name}")
+    if args.app == "teacher" and args.plans:
+        parser.error("--plans поддерживается только для группы")
+    apps = [args.app or "group"] if args.app or args.output else list(TARGETS)
+    for app in apps:
+        data = assemble(app=app, plans=args.plans if app == "group" else None)
+        output = args.output or TARGETS[app][2]
+        output.parent.mkdir(exist_ok=True, parents=True)
+        output.write_bytes(data)
+        print(f"{hashlib.sha256(data).hexdigest()}  {output.name}")
 
 
 if __name__ == "__main__":

@@ -135,3 +135,5 @@ def check_teacher(app, work, click, upload, download, drag):
     assert js('d=>summarizeGroup(d).choices[0].size', sample) == 3
     sample['subjects'][0]['plan'] = 'main'
     assert js('d=>summarizeGroup(d).choices[0].size', sample) == 2
+    from assessment_check import check_assessments
+    check_assessments(app, work, click, upload, download)

@@ -16,6 +16,7 @@ function validTeacherReport(data){
 }
 function lessonProblem(r){
  if(!r.title.trim())return 'Заполните название дисциплины и группу.';
+ if(r.kind&&sum(r.att)&&!sum(r.marks)&&r.plan===null&&r.done===null)return 'Только аттестация. Добавьте часы, численность и оценки за семестр.';
  if(r.plan===null||r.done===null)return 'Укажите часы по плану и фактически.';
  if(!r.size||sum(r.marks)!==r.size)return 'Сумма семестровых оценок должна совпасть с численностью.';
  if(!r.kind&&sum(r.att))return 'Заполните вид аттестации.';
@@ -45,14 +46,15 @@ function showTeacher(){
  const preview=rows.map((r,i)=>{
   const stat=vectorStats(r.marks),err=lessonProblem(r);
   return '<tr data-order="lesson-'+i+'"><td><div class="serial">'+grip('lessons',{name:r.title})+(i+1)+'</div></td><td><button class="flat titleLink" data-act="teacherRow:'+i+'">'+esc(r.title)+'</button>'+(err?'<small class="bad">'+esc(err)+'</small>':'')+'</td>'+
-  [r.plan??'—',r.done??'—',r.size??'—',...r.marks,percentTeacher(stat[4]),percentTeacher(stat[5]),stat[6]?.toFixed(1).replace('.',',')??'—',r.kind||'—',r.kind?r.att.join(' / '):'—'].map(x=>'<td>'+esc(x)+'</td>').join('')+
+  [r.plan??'—',r.done??'—',r.size??'—',...(r.size===null&&!sum(r.marks)?range(4).map(()=>'—'):r.marks),percentTeacher(stat[4]),percentTeacher(stat[5]),stat[6]?.toFixed(1).replace('.',',')??'—',r.kind||'—',r.kind?r.att.join(' / '):'—'].map(x=>'<td>'+esc(x)+'</td>').join('')+
   '<td>'+btn('removeLesson:'+i,'','trash','flat','Удалить строку')+'</td></tr>';
  }).join('');
  el('content').innerHTML='<div class="teacher"><section class="box pad"><h2>Преподаватель и период</h2><div class="fields">'+
   field('name','Преподаватель','Фамилия И.О.')+field('caption','Цикловая методическая комиссия','Преподавателей дисциплин…')+
   field('year','Учебный год','2026-2027')+field('term','Семестр','')+'</div></section>'+
-  '<div class="box"><div class="between tools"><div class="actions">'+btn('teacherRow','Добавить строку','plus','light')+btn('teacherSubjects','По предмету · XLS','up')+btn('teacherGroup','Из группы · JSON','people')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
-  (rows.length?'<div class="lessonTable"><table><thead><tr>'+['№','Дисциплина и группа','План','Факт','Чел.','5','4','3','2, н/а','ПУ','КПУ','С/А','ПА','5 / 4 / 3 / 2',''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+preview+'</tbody></table></div>'+
+  (details&&rows.some(r=>r.kind&&sum(r.att))?'<div class="between notice"><span>Аттестация загружена. Для итогового отчёта проверьте данные семестра и часы.</span>'+btn('teacherDraft','Черновик XLSX','down')+'</div>':'')+
+  '<div class="box"><div class="between tools"><div class="actions">'+btn('teacherRow','Добавить строку','plus','light')+btn('teacherSubjects','По предмету · XLS','up')+btn('assessments','Экзамены и дифзачёты · XLS','up')+btn('teacherGroup','Из группы · JSON','people')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
+  (rows.length?'<div class="lessonTable"><table><thead><tr>'+['№','Дисциплина и группа','План','Факт','Чел.','5','4','3','2, н/а','ПУ','КПУ','С/А','ПА','5 / 4 / 3 / 2, н/а',''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+preview+'</tbody></table></div>'+
    '<div class="between pad"><b>Строк · '+rows.length+'　 Часов · '+sum(rows.map(r=>r.done))+' из '+sum(rows.map(r=>r.plan))+'</b><span>'+(details?'<span class="bad">Проверить строк — '+details+'</span>':'ПУ '+percentTeacher(stats[4])+'　 КПУ '+percentTeacher(stats[5]))+'</span></div>':
    '<div class="empty"><div class="tile">'+icon('chart')+'</div><h2>Дисциплины и группы</h2><p>Добавьте строку вручную, загрузите выгрузки Дневник.ру или выберите проект группы. Для продолжения готового отчёта используйте «Открыть XLSX».</p></div>')+
    '</div><p class="muted tiny">Перетащите строку за маркер слева или нажмите название для изменения часов и оценок. Итоги по дисциплинам усредняются на расчётном листе. Для обновления оценок из группы повторите импорт.</p></div>';
@@ -66,7 +68,7 @@ function teacherEdit(index){
  const d=structuredClone(teacherData());
  const row=d.rows[index]||{title:'',kind:'',plan:null,done:null,size:null,marks:gradeVector(),att:gradeVector()};
  const input=(key,title,val,type='number')=>'<label class="field">'+title+'<input id="tr-'+key+'" type="'+type+'" min="0" max="999999" value="'+esc(val??'')+'"></label>';
- const vector=key=>'<div class="teacherVector">'+['5','4','3','2, н/а'].map((m,i)=>input(key+i,m,row[key][i])).join('')+'</div>';
+ const vector=key=>'<div class="teacherVector">'+['5','4','3','2, н/а'].map((m,i)=>input(key+i,m,key==='marks'&&row.kind&&!sum(row.marks)&&row.size===null?'':row[key][i])).join('')+'</div>';
  modal('Дисциплина и группа',input('title','Название, курс и группа',row.title,'text')+
  '<div class="teacherVector">'+input('plan','Часов по плану',row.plan)+input('done','Проведено',row.done)+input('size','Студентов',row.size)+'</div><h3>Семестровые оценки</h3>'+vector('marks')+
  input('kind','Вид аттестации · Э, ДЗ, КР или пусто',row.kind,'text')+vector('att')+'<p class="muted" id="lessonHint"></p>',()=>{
@@ -94,7 +96,7 @@ function teacherFromWorkbook(sheets){
  const rows=source.rows,period=journalText(rows[1]?.[0]);
  const d={name:rows[7]?.[0]||'',caption:rows[0][7]||'',year:journalYear(period.match(/\d{4}\s*[/-]\s*\d{4}/)?.[0]),term:period.match(/([12])\s*сем/i)?.[1],rows:[]};
  for(const r of rows.slice(8)){
-  if(/^итого/i.test(r[0]))break;
+  if(/^итого(?:$|[\s:])/i.test(r[0]))break;
   if(!r[0])continue;
   const grades=start=>range(4).map(i=>Number(r[start+2*i]||0));
   d.rows.push({title:r[0],plan:teachNumber(r[1]),done:teachNumber(r[2]),size:teachNumber(r[4]),marks:grades(5),kind:r[16]||'',att:grades(17)});
@@ -136,6 +138,7 @@ function teacherShort(full){
 }
 async function loadTeacherSubjects(files){
  const list=[];
+ if(files.length&&files[0].size<=2e6&&/examWorkExcelExport/i.test(files[0].name))return loadAssessments(files);
  for(const f of files){
   if(f.size>2e6)throw Error('Слишком большой файл XLS.');
   try{list.push(...subjectTotals(await f.text()))}catch(e){throw Error(f.name+' — '+e.message)}
@@ -149,24 +152,30 @@ async function loadTeacherSubjects(files){
  d.year=first.year;d.term=first.term;d.name||=teacherShort(first.teacher);
  reviewTeacherRows(d,choices);
 }
+// При загрузке семестра и ПА сокращение может быть в любой из двух ведомостей.
+function teacherMatches(d,x,options){
+ const clean=n=>journalText(n).replace(/^(?:огсэ|ен|оп|уд|мдк|сг|од|оод|опц)\.?\s*\d+(?:\.\d+)*\s+/i,'');
+ function shortened(a,b){
+  const words=clean(a).toLowerCase().split(/\s+/),short=clean(b).toLowerCase().replace(/\./g,'').split(/\s+/);
+  return words.length>=2&&norm(clean(b))===norm(words.map(w=>w[0]).join(''))||
+   short.length===words.length&&short.every((t,j)=>t&&words[j].startsWith(t));
+ }
+ return d.rows.flatMap((r,k)=>{
+  const split=r.title.lastIndexOf(',');
+  if(split>=0&&groupKey(r.title.slice(split+1))!==groupKey(x.group))return [];
+  options[k]=r.title;
+  if(split<0)return [];
+  const name=r.title.slice(0,split);
+  if(sameDiscipline(name,x.name))return [k];
+  if(practiceKey(name)||practiceKey(x.name)||clean(name)!==name&&clean(x.name)!==x.name)return [];
+  return shortened(name,x.name)||shortened(x.name,name)?[k]:[];
+ });
+}
 function reviewTeacherRows(d,choices,manual=false,demo=false){
  const actions={skip:'Пропустить',add:'Добавить строку'};
  const content=choices.map((x,i)=>{
   const options={...actions};
-  d.rows.forEach((r,k)=>{
-   const i=r.title.lastIndexOf(',');
-   if(i<0||groupKey(r.title.slice(i+1))===groupKey(x.group))options[k]=r.title;
-  });
-  const candidates=d.rows.flatMap((r,k)=>{
-   const split=r.title.lastIndexOf(',');
-   if(split<0||groupKey(r.title.slice(split+1))!==groupKey(x.group))return [];
-   const name=r.title.slice(0,split).replace(/^[а-яё]+\.[\d.]+\s+/i,'');
-   const initials=name.split(/\s+/).map(w=>w[0]).join('');
-   const tokens=x.name.toLowerCase().replace(/\./g,'').split(/\s+/);
-   const words=name.toLowerCase().split(/\s+/);
-   return sameDiscipline(name,x.name)||norm(x.name)===norm(initials)||
-    tokens.length===words.length&&tokens.every((t,j)=>words[j].startsWith(t))?[k]:[];
-  });
+  const candidates=teacherMatches(d,x,options);
   const selected=manual?'skip':candidates.length===1?String(candidates[0]):candidates.length?'skip':'add';
   return '<section class="subjectReview"><strong>'+esc(x.name)+' · '+esc(x.group)+'</strong><p>Студентов — '+x.size+' · оценки 5 / 4 / 3 / 2, н/а — '+x.marks.join(' / ')+'.'+
    (x.att?' '+esc(x.kind)+' — '+x.att.join(' / ')+'.':'')+'</p>'+

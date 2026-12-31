@@ -47,13 +47,16 @@ async function run(action){
  case 'open':fileSelect('.json',openTeacher);break;
  case 'teacherGroup':fileSelect('.json',teacherFromGroup);break;
  case 'loadTeacher':fileSelect('.xlsx',loadTeacherFile);break;
+ case 'assessments':selectLocalFiles('.xls',loadAssessments);break;
  case 'teacherSubjects':selectLocalFiles('.xls',loadTeacherSubjects);break;
  case 'teacherRow':teacherEdit(k);break;
  case 'removeLesson':removeLesson(k);break;
  case 'teacherExcel':teacherExcel();break;
+ case 'teacherDraft':teacherExcel(true);break;
  case 'help':modal('Как подготовить отчёт',
   '<h3>Продолжить работу</h3><p>Откройте JSON преподавателя или прежний общий проект. Из общего файла загрузится только цифровой отчёт. Для готовой книги ЦМК нажмите «Открыть XLSX».</p>'+
   '<h3>Добавить дисциплины</h3><p>Выберите выгрузки «Преподавателю по предмету» в формате XLS или добавьте строку вручную. Кнопка «Из группы · JSON» читает распределения оценок из проекта группы с учётом её настройки ИУП. На сверке выберите строки для добавления или обновления. Имена студентов в проект преподавателя не переносятся.</p>'+
+  '<h3>Экзамены и дифзачёты</h3><p>Загрузите ведомости examWorkExcelExport.xls, проверьте дату, группу и дисциплину. В уже заполненных строках изменится только ПА. Новые строки дополните часами и данными семестра. Обычный зачёт «ЗЧ» в числовые оценки не входит.</p>'+
   '<h3>Проверить и сохранить</h3><p>Нажмите название дисциплины, чтобы исправить часы и результаты. Ctrl+S сохраняет проект, Ctrl+Z отменяет изменение. Выгрузка XLSX содержит лист А4 для печати и расчётный лист с формулами.</p>');break;
  }
 }

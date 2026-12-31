@@ -40,29 +40,25 @@ function storeTeacher(d,refresh=true){
  change(()=>P.digital=d,refresh);
 }
 function showTeacher(){
- const d=teacherData(),rows=d.rows,stats=overallStats(rows,'marks');
+ const d=teacherData(),rows=d.rows;
  const field=(k,title,placeholder)=>'<label class="field">'+title+(k==='term'?'<select data-digital="'+k+'">'+opt({1:'I',2:'II'},d.term)+'</select>':'<input data-digital="'+k+'" placeholder="'+placeholder+'" value="'+esc(d[k])+'">')+'</label>';
- const details=rows.filter(lessonProblem).length;
- const preview=rows.map((r,i)=>{
-  const stat=vectorStats(r.marks),err=lessonProblem(r);
-  return '<tr data-order="lesson-'+i+'"><td><div class="serial">'+grip('lessons',{name:r.title})+(i+1)+'</div></td><td><button class="flat titleLink" data-act="teacherRow:'+i+'">'+esc(r.title)+'</button>'+(err?'<small class="bad">'+esc(err)+'</small>':'')+'</td>'+
-  [r.plan??'—',r.done??'—',r.size??'—',...(r.size===null&&!sum(r.marks)?range(4).map(()=>'—'):r.marks),percentTeacher(stat[4]),percentTeacher(stat[5]),stat[6]?.toFixed(1).replace('.',',')??'—',r.kind||'—',r.kind?r.att.join(' / '):'—'].map(x=>'<td>'+esc(x)+'</td>').join('')+
-  '<td>'+btn('removeLesson:'+i,'','trash','flat','Удалить строку')+'</td></tr>';
- }).join('');
- el('content').innerHTML='<div class="teacher"><section class="box pad"><h2>Преподаватель и период</h2><div class="fields">'+
-  field('name','Преподаватель','Фамилия И.О.')+field('caption','Цикловая методическая комиссия','Преподавателей дисциплин…')+
+ const actions=[['teacherRow','Добавить строку','plus','Ввести часы и оценки вручную'],['teacherSubjects','По предмету · XLS','up','Семестровые оценки из Дневник.ру'],['assessments','Экзамены и дифзачёты · XLS','chart','Результаты аттестации из ведомостей'],['teacherGroup','Из группы · JSON','people','Выбрать предметы из сводной']];
+ const toolbar=actions.map(([key,title,i])=>btn(key,title,i,key==='teacherRow'?'light':'')).join('');
+ const start=actions.map(([key,title,i,desc])=>'<button data-act="'+key+'">'+icon(i)+'<b>'+title+'</b><small>'+desc+'</small></button>').join('');
+ el('content').innerHTML='<div class="teacher"><section class="box pad"><div class="fields">'+
+  field('name','Преподаватель','Фамилия И.О.')+field('caption','Цикловая методическая комиссия','Название комиссии')+
   field('year','Учебный год','2026-2027')+field('term','Семестр','')+'</div></section>'+
-  (details&&rows.some(r=>r.kind&&sum(r.att))?'<div class="between notice"><span>Аттестация загружена. Для итогового отчёта проверьте данные семестра и часы.</span>'+btn('teacherDraft','Черновик XLSX','down')+'</div>':'')+
-  '<div class="box"><div class="between tools"><div class="actions">'+btn('teacherRow','Добавить строку','plus','light')+btn('teacherSubjects','По предмету · XLS','up')+btn('assessments','Экзамены и дифзачёты · XLS','up')+btn('teacherGroup','Из группы · JSON','people')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
-  (rows.length?'<div class="lessonTable"><table><thead><tr>'+['№','Дисциплина и группа','План','Факт','Чел.','5','4','3','2, н/а','ПУ','КПУ','С/А','ПА','5 / 4 / 3 / 2, н/а',''].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+preview+'</tbody></table></div>'+
-   '<div class="between pad"><b>Строк · '+rows.length+'　 Часов · '+sum(rows.map(r=>r.done))+' из '+sum(rows.map(r=>r.plan))+'</b><span>'+(details?'<span class="bad">Проверить строк — '+details+'</span>':'ПУ '+percentTeacher(stats[4])+'　 КПУ '+percentTeacher(stats[5]))+'</span></div>':
-   '<div class="empty"><div class="tile">'+icon('chart')+'</div><h2>Дисциплины и группы</h2><p>Добавьте строку вручную, загрузите выгрузки Дневник.ру или выберите проект группы. Для продолжения готового отчёта используйте «Открыть XLSX».</p></div>')+
-   '</div><p class="muted tiny">Перетащите строку за маркер слева или нажмите название для изменения часов и оценок. Итоги по дисциплинам усредняются на расчётном листе. Для обновления оценок из группы повторите импорт.</p></div>';
- $('[data-act=teacherExcel]').disabled=!rows.length||!!details;
+  (rows.length?'<div class="box" id="lessonStats"></div>':'')+
+  '<div id="draftArea" hidden><div class="between notice">Можно выгрузить черновик с данными аттестации.'+btn('teacherDraft','Черновик XLSX','down')+'</div></div>'+
+  '<div class="box"><div class="between tools"><div class="actions">'+(rows.length?toolbar:'<h2>Как добавить дисциплины?</h2>')+'</div><div class="actions">'+btn('undo','','undo','flat','Отменить')+btn('redo','','redo','flat','Повторить')+'</div></div>'+
+  (rows.length?lessonTable(rows):'<div class="lessonStart">'+start+'</div>')+
+  '</div><p class="muted tiny">'+(rows.length?'Изменяйте значения в ячейках. Нажмите на название для полной формы. Перетащите строку за маркер слева. Фильтры не влияют на выгрузку.':'Для продолжения работы откройте проект JSON или готовую книгу XLSX.')+'</p></div>'+
+  '<datalist id="kinds"><option value="Э">Экзамен</option><option value="ДЗ">Дифзачёт</option><option value="КР">Курсовая работа</option><option value="П">Практика</option></datalist>';
  $$('[data-digital]').forEach(x=>x.onchange=()=>{
   const copy=structuredClone(teacherData());
-  copy[x.dataset.digital]=x.value.trim();storeTeacher(copy,false);
+  copy[x.dataset.digital]=x.value.trim();storeTeacher(copy,false);refreshLessons();
  });
+ wireLessons();
 }
 function teacherEdit(index){
  const d=structuredClone(teacherData());
@@ -74,7 +70,7 @@ function teacherEdit(index){
  input('kind','Вид аттестации · Э, ДЗ, КР или пусто',row.kind,'text')+vector('att')+'<p class="muted" id="lessonHint"></p>',()=>{
   const r=read();
   if(!r.title)throw Error('Нужны название и группа.');
-  if(index===undefined)d.rows.push(r);else d.rows[index]=r;
+  if(index===undefined){lessonSearch='';lessonFilter='all';d.rows.push(r)}else d.rows[index]=r;
   storeTeacher(d);closeModal();
  },'Сохранить строку');
  function read(){
@@ -82,7 +78,7 @@ function teacherEdit(index){
   return {title:raw('title'),plan:num('plan'),done:num('done'),size:num('size'),kind:raw('kind'),
    marks:range(4).map(i=>num('marks'+i)??0),att:range(4).map(i=>num('att'+i)??0)};
  }
- const hint=()=>{const r=read();el('lessonHint').textContent='Оценок за семестр — '+sum(r.marks)+', по аттестации — '+sum(r.att)+'. '+lessonProblem(r)};
+ const hint=()=>{const r=read();el('lessonHint').className=lessonProblem(r)?'notice':'ok';el('lessonHint').textContent='Семестр · '+sum(r.marks)+' из '+(r.size??'—')+'   /   Аттестация · '+sum(r.att)+'. '+(lessonProblem(r)||'Строка заполнена.')};
  el('modal').querySelectorAll('input').forEach(x=>x.oninput=hint);hint();
 }
 function removeLesson(i){
@@ -106,7 +102,7 @@ function teacherFromWorkbook(sheets){
 }
 function importTeacher(d){
  const box=$('.lessonTable'),pos=[box?.scrollLeft||0,box?.scrollTop||0];
- storeTeacher(d);
+ lessonSearch='';lessonFilter='all';storeTeacher(d);
  $('.lessonTable')?.scrollTo(...pos);
  notify('Цифровой отчёт обновлён · строк '+d.rows.length);
 }

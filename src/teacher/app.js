@@ -22,12 +22,12 @@ async function openTeacher(f){
  const raw=await readProjectFile(f),next=readTeacherProject(raw);
  const d=next.digital;
  const hint=raw.format==='reports-study-group'?'Из общего файла будет взят только цифровой отчёт. ':'';
- ask('Открыть проект?',hint+(d.name||'Преподаватель не указан')+' · '+d.year+' · '+d.term+' семестр · строк '+d.rows.length+'. Текущий отчёт будет заменён.',()=>change(()=>P=next),'Открыть');
+ ask('Открыть проект?',hint+(d.name||'Преподаватель не указан')+' · '+d.year+' · '+d.term+' семестр · строк '+d.rows.length+'. Текущий отчёт будет заменён.',()=>change(()=>{lessonSearch='';lessonFilter='all';P=next}),'Открыть');
 }
 function render(){
  el('top').innerHTML='<div class="row"><div class="logo">'+icon('chart')+'</div><strong>Отчёт преподавателя</strong><small id="status"></small></div>'+
   '<div class="actions">'+btn('help','','help','flat','Как работать')+btn('new','Создать','plus','flat')+btn('open','Открыть проект','folder')+btn('save','Сохранить проект','save','primary')+'</div>';
- el('main').innerHTML='<div class="between title"><div><h1>Цифровой отчёт</h1><p>Результаты семестра и промежуточной аттестации по дисциплинам и группам.</p></div>'+
+ el('main').innerHTML='<div class="between title"><div><h1>Цифровой отчёт</h1><p><span id="readiness" role="status"></span></p></div>'+
   '<div class="actions">'+btn('loadTeacher','Открыть XLSX','folder')+btn('teacherExcel','Скачать XLSX','down','primary')+'</div></div>'+
   (!storageOK?'<div class="notice warn">Локальный черновик недоступен. Сохраните проект в файл.</div>':'')+
   '<section id="content"></section>';
@@ -39,12 +39,14 @@ async function run(action){
  case 'close':closeModal();break;
  case 'accept':if(dialogAction)await dialogAction();break;
  case 'undo':case 'redo':back(a==='redo');break;
- case 'new':ask('Новый цифровой отчёт','Заменить текущий отчёт чистым проектом? Сохраните JSON, чтобы вернуться к нему позже.',()=>change(()=>P=teacherProject(newDigital())),'Создать');break;
+ case 'new':ask('Новый цифровой отчёт','Заменить текущий отчёт чистым проектом? Сохраните JSON, чтобы вернуться к нему позже.',()=>change(()=>{lessonSearch='';lessonFilter='all';P=teacherProject(newDigital())}),'Создать');break;
  case 'save':{
   const d=teacherData(),file='Проект преподавателя '+(d.name||'без имени')+' '+d.year+' '+d.term+' семестр.json';
   download(new Blob([JSON.stringify(teacherProject(d),null,2)],{type:'application/json'}),file);
   dirty=false;updateState();notify('Проект преподавателя сохранён в JSON');break}
  case 'open':fileSelect('.json',openTeacher);break;
+ case 'issues':setLessonFilter(teacherData().rows.some(lessonProblem)&&lessonFilter!=='issues'?'issues':'all');break;
+ case 'clearSearch':setLessonFilter('all');break;
  case 'teacherGroup':fileSelect('.json',teacherFromGroup);break;
  case 'loadTeacher':fileSelect('.xlsx',loadTeacherFile);break;
  case 'assessments':selectLocalFiles('.xls',loadAssessments);break;

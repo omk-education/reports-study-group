@@ -75,6 +75,35 @@ def check_teacher(app, work, click, upload, download, drag):
     upload('open', teacher_file)
     click('accept')
     assert js('P') == saved
+    # Ввод без диалога, проверка и атомарная вставка из Excel.
+    for width in [390, 768, 1280]:
+        app.set_viewport_size(dict(width=width, height=800))
+        assert js('document.body.scrollWidth <= innerWidth')
+    cell = '[data-entry-col="2"]'
+    app.fill(cell, '8')
+    app.press(cell, 'Enter')
+    assert js('P.digital.rows[0].size') == 8
+    assert app.is_disabled('[data-act=teacherExcel]')
+    click('issues')
+    assert app.input_value('#lessonFilter') == 'issues'
+    click('undo')
+    assert js('P') == saved
+    click('clearSearch')
+    app.fill('#lessonSearch', 'нет совпадений')
+    assert app.is_visible('#noLessons')
+    click('clearSearch')
+    paste = """v=>{
+        const target=document.querySelector('[data-entry-col="0"]');
+        const data=new DataTransfer();
+        data.setData('text/plain',v);
+        target.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,cancelable:true}));
+    }"""
+    js(paste, '27\t-5')
+    assert js('P') == saved
+    js(paste, '27\t26\r\n')
+    assert js('P.digital.rows.map(r=>[r.plan,r.done])') == [[27, 26]]
+    app.press(cell, 'Control+z')
+    assert js('P') == saved
     # Несоответствующий формат нельзя открыть поверх текущей работы.
     upload('open', group_file)
     app.locator('#toast').filter(has_text='только группа').wait_for()

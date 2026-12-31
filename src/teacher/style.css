@@ -75,3 +75,61 @@ dialog:has(.assessmentReview){width:min(860px,96vw)}
  .teacher .tools .actions:first-child button{flex:1 1 144px}
  #assessmentSummary{font-size:12px;white-space:normal}
 }
+main{padding-top:22px}
+.teacher .tools h2{margin:0}
+.lessonStart{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px}
+.lessonStart button{padding:20px 16px;justify-content:start;flex-direction:column;align-items:start;text-align:left;white-space:normal;gap:8px}
+.lessonStart button:hover{border-color:#5786dd;background:#f6f9ff}
+.lessonStart svg{width:38px;height:38px;padding:9px;color:#2459ba;border-radius:10px;background:#eaf1ff;margin-bottom:8px}
+.lessonStart button:nth-child(3) svg{background:#e2f6f1;color:#147967}
+.lessonStart small{font-weight:400}
+#lessonStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:15px 0}
+#lessonStats div{padding:0 20px;border-right:1px solid var(--line)}
+#lessonStats div:last-child{border:0;text-align:center}
+#lessonStats strong{display:block;font-size:21px;letter-spacing:-.4px;margin-top:3px}
+#lessonStats .attention{background:#fff3dd;color:#96530b;border-color:#ffe2ab}
+#lessonStats .ok{background:#e6f7f1;border:0}
+.findLessons{padding:10px 18px;font-size:13px;border-bottom:1px solid var(--line)}
+.findLessons input{width:240px}.findLessons select,.findLessons input{min-height:32px;padding:5px 10px}
+.lessonTable{max-height:max(330px,calc(100vh - 465px));scroll-padding:78px 12px 10px 300px}
+.lessonTable thead{position:sticky;top:0;z-index:4}
+.lessonTable th{font-weight:600;height:32px;padding:6px 5px}
+.lessonTable th.sem{background:#e6efff;color:#2857a1}
+.lessonTable th.att{background:#def4ef;color:#116858}
+.lessonTable thead tr:first-child th,.lessonTable th:nth-child(4),.lessonTable th:nth-child(8){border-left:1px solid #d6e0ed}
+.lessonTable tbody td{padding:6px 4px}
+.lessonTable tbody td:nth-child(2){width:29%;min-width:215px;max-width:320px;padding:8px}
+.lessonTable tbody td:nth-child(2) small:empty{display:none}
+.lessonTable .titleLink{font-size:13px}
+.lessonTable tbody tr:nth-child(even){background:#f9fbfe}
+.lessonTable tbody tr:focus-within{background:#edf4ff}
+.lessonTable td.entry{padding:3px 1px;min-width:43px}
+.lessonTable td.entry:nth-child(3),.lessonTable td.entry:nth-child(4){min-width:52px}
+.lessonTable td:nth-child(3),.lessonTable td:nth-child(6),.lessonTable td:nth-child(10),.lessonTable td:nth-child(15){border-left:1px solid var(--line)}
+.entry input{border-radius:5px;border:1px solid transparent;text-align:center;width:100%;padding:5px 1px;min-height:32px;background:transparent;font:inherit}
+.entry.att input{color:#116858}
+.entry input.needs{background:#fff0d6}
+.entry input:hover,.entry input:focus{border-color:#96b9f4;background:white}
+.entry input::-webkit-calendar-picker-indicator{display:none!important}
+.lessonTable .metric{color:#305589;font-weight:600;min-width:45px}
+#noLessons{text-align:center;padding:18px}
+@media(min-width:850px){
+ .lessonTable tbody td:nth-child(2),.lessonTable thead tr:first-child th:nth-child(2){position:sticky;left:0;z-index:2;box-shadow:1px 0 var(--line)}
+ .lessonTable tbody td:nth-child(2){background:white}
+}
+@media(max-width:1050px){
+ .lessonStart{grid-template-columns:repeat(2,1fr)}
+ #lessonStats div{padding-inline:10px}#lessonStats strong{font-size:17px}
+}
+@media(max-width:740px){
+ .lessonTable{scroll-padding-left:8px}
+ #lessonStats{grid-template-columns:repeat(2,1fr);gap:12px}
+ #lessonStats div:last-child{grid-column:span 2}
+ .findLessons input,.findLessons select{width:100%}
+ .findLessons .actions{width:100%}
+ .lessonStart{gap:8px;padding:10px}
+ .lessonStart button{padding:12px 9px;font-size:13px}
+ .lessonStart svg{margin-bottom:0}
+ .lessonTable tbody td:nth-child(2){min-width:160px}
+ .teacher .tools button{white-space:normal}
+}

@@ -64,6 +64,7 @@ def check_journals(app, work, click, upload, download):
     copy.write_bytes(semester.read_bytes())
     upload('journal', [semester, annual, copy, exam, archive])
     app.wait_for_selector('#journalStats')
+    assert 'выбран явный результат' in app.inner_text('#journalWarnings')
     assert 'Пропущен повтор' in app.inner_text('dialog')
     assert 'вне списка 1' in app.inner_text('dialog')
     assert js('typeof window.injected') == 'undefined'
@@ -88,12 +89,83 @@ def check_journals(app, work, click, upload, download):
     click('undo')
     assert js('P') == before
 
+    # Название из журнала и сокращение в плане дают один и тот же модуль.
+    assert js("""sameDiscipline('УП ПМ.09 Учебная практика', 'Учебная практик а по ПМ 9')
+       && sameDiscipline('ПП ПМ 02','Производственная практика по ПМ.02')
+       && !sameDiscipline('ПП ПМ 02','Учебная практика по ПМ 02')
+       && !sameDiscipline('УП ПМ 02','Учебная практика по ПМ 03')""")
+    # Неоднозначный итог нельзя автоматически размножить по двум аттестациям.
+    assert js("""()=>{
+        const d=blank();
+        d.subjects=[subject('А','credit'),subject('А','exam')];
+        const part={kind:'book',columns:[{name:'А',type:'final',entries:[['Тестов','5']]}]};
+        const [c]=prepareJournal(d,[part]).columns;
+        return c.ambiguous && !c.selected;
+    }""")
+    # Общий итог не повторяется в обоих семестрах книги.
+    assert js("""()=>{
+        const sheets=[{rows:[['Группа: 3т'],['Год: 2026/2027'],['Дисциплина: А'],
+            ['','','1 сем','2 сем','Итог'],['1','Тестов','3','4','5']]}];
+        return parseJournalBook(sheets,'both.xlsx').map(p=>p.columns.map(c=>c.type));
+    }""") == [['sem'], ['sem', 'final']]
+    click('nav:subjects')
+    click('pasteSubjects')
+    app.fill('#bulk', 'Предмет Б\tЗачёт\nУП ПМ.09\tПрактика\nПП ПМ.02\tПрактика')
+    click('accept')
+    click('nav:grades')
+    click('view:att')
+    book = Workbook()
+    for i, (name, mark) in enumerate([('Предмет Б', 'ЗЧ'), ('Учебная практика по ПМ 9', 5),
+                                       ('Производственная практика по ПМ.02', 3),
+                                       ('Предмет А', 2)]):
+        sheet = book.active if not i else book.create_sheet()
+        sheet['A1'], sheet['A2'], sheet['A3'] = 'Группа: 3т', 'Год: 2026/2027', 'Дисциплина: '+name
+        sheet['C7'], sheet['D7'] = '1 сем', 'Итог'
+        sheet['A10'], sheet['B10'], sheet['D10'] = 1, names[0], mark
+        sheet['A11'], sheet['B11'], sheet['D11'] = 2, names[1], mark
+    finals = work/'finals.xlsx'
+    book.save(finals)
+    click('import')
+    upload('journal', finals)
+    app.wait_for_selector('#journalStats')
+    assert 'оставить прежнюю' in app.inner_text('#journalWarnings')
+    click('accept')
+    assert js('[page,view]') == ['grades', 'att']
+    assert js("score(P.students[0],'att').g") == ['5', '3', 'зач.', '5']
+    assert js('P.subjects.length') == 6
+    click('undo')
+    click('undo')
+    assert js('P') == before
+    for tab in ['all', 'annual']:
+        click('view:' + tab)
+        click('import')
+        upload('journal', semester)
+        click('accept')
+        assert js('[page,view]') == ['grades', tab]
+    for screen in ['attendance', 'money', 'activity']:
+        click('nav:' + screen)
+        if screen == 'attendance':
+            app.select_option('#period', '10')
+        click('import')
+        upload('journal', archive)
+        click('accept')
+        assert js('[page,period,view]') == [screen, '10', 'annual']
+    click('nav:grades')
+    assert js('P') == before
+
+
     # Показатели отдельного преподавателя сохраняются независимо от данных группы.
     subject = work/'subject.xls'
     subject.write_text(
         '<h5>Тестов Тест Тестович, 2026/2027 учебный год, Предмет А, 1 семестр</h5>'
         + table([['Группа'], ['Отл', 'Хор', 'Уд', 'Неуд', 'Н/А', 'ОСВ', 'ЗЧ', 'НЗ', 'Нет оценки'],
                  ['3т', '1-й семестр', 3, 1, 1, 0, 0, 1, 0, 0, 0, 0, '', '', '', '']]), encoding='utf-8')
+    click('import')
+    upload('teacherSubjects', subject)
+    app.wait_for_selector('#omit-0')
+    click('accept')
+    assert js('[page,view]') == ['grades', 'annual']
+    click('undo')
     click('nav:teacher')
     upload('teacherSubjects', subject)
     app.wait_for_selector('#omit-0')

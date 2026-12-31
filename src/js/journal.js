@@ -17,12 +17,22 @@ function nameMatch(students,name){
  if(!hits.length)hits=students.filter(s=>(shortName(name)||shortName(s.name))&&nameKey(name)===nameKey(s.name));
  return hits;
 }
+// Сокращения журнала и плана различаются. Сравниваем вид практики и номер ПМ.
+function practiceKey(name){
+ const s=journalText(name).toLowerCase().replace(/(\d)\.\d+/g,'$1').replace(/[^а-я0-9]/g,'');
+ const hit=s.match(/^(уп|пп|учебнаяпрактика|производственнаяпрактика)(?:по)?(?:пм)?(\d*)/);
+ if(!hit||hit[1].length===2&&!/^(?:уп|пп)(?:пм|\d|$)/.test(s))return null;
+ const n=hit[2]||s.match(/пм(\d+)/)?.[1];
+ return {kind:hit[1][0],module:n?String(Number(n)):''};
+}
 function subjectKey(s){
  return norm(s).replace(/\(сг\)/g,'').replace(/^(?:огсэ|ен|оп|уд|мдк|сг|од|оод|опц|уппм|пппм)\d+/,'')
   .replace(/[^а-яa-z0-9]/g,'').replace(/^экотрасли$/,'экономикаотрасли')
   .replace(/^учебнаяпрактикапопм\d+$/,'учебнаяпрактика');
 }
 function sameDiscipline(a,b){
+ const p=practiceKey(a),q=practiceKey(b);
+ if(p||q)return !!(p&&q&&p.kind===q.kind&&p.module===q.module);
  const x=subjectKey(a),y=subjectKey(b);
  if(!x||!y)return false;
  const code=s=>s.toLowerCase().match(/(?:мдк|пм)\.?\s*\d+(?:\.\d+)?/)?.[0].replace(/[.\s]/g,'');
@@ -75,18 +85,21 @@ function parseJournalBook(sheets,file){
   if(i<0)throw Error('Не найден семестр на листе '+sheet.name+'.');
   const names=rows.slice(i+1).filter(r=>/^\d+$/.test(r[0])&&r[1]);
   const cols=rows[i].flatMap((t,j)=>{
-   const term=t?.match(/^([12])\s*сем/i)?.[1];
+   t=journalText(t);
+   const term=t.match(/^([12])\s*сем/i)?.[1];
    const type=term?'sem':/^год$/i.test(t)?'annual':/^экзамен$/i.test(t)?'exam':/^итог$/i.test(t)?'final':null;
    if(!type)return [];
    const entries=names.map(r=>[journalText(r[1]),journalGrade(r[j])]);
    if(!term&&!entries.some(x=>x[1]))return [];
-   return [{name,type:type==='final'?'':type,source:t,term,entries,teacher,sheet:sheet.name}];
+   return [{name,type,source:t,term,entries,teacher,sheet:sheet.name}];
   });
   const terms=[...new Set(cols.map(c=>c.term).filter(Boolean))];
+  // Общий итог книги не должен попасть сразу в два семестра.
+  const finalTerm=cols.filter(c=>c.term&&c.entries.some(([,v])=>v)).at(-1)?.term||terms.at(-1);
   for(const term of terms){
    let part=out.find(x=>x.term===term&&x.year===year&&groupKey(x.group)===groupKey(group));
    if(!part){part={group,year,term,file,kind:'book',columns:[]};out.push(part)}
-   part.columns.push(...cols.filter(c=>c.term===term||!c.term&&terms.length===1));
+   part.columns.push(...cols.filter(c=>c.term===term||!c.term&&term===finalTerm));
   }
  }
  if(!out.length)throw Error('Не найден журнал с листами дисциплин. Для обычной сводной используйте импорт таблицы.');

@@ -59,10 +59,7 @@ async function reviewJournalFiles(files){
      const result=sheet.preview();
      if(!result.d.students.length||!filtered.length)throw Error('Выберите студентов и период.');
      if(result.blocked)throw Error('Оставьте один источник для каждой спорной оценки.');
-     const annualOnly=!sheet.columns.some(c=>c.target&&c.target.type!=='annual');
-     replaceProject(result.d);
-     if(annualOnly&&P.yearSubjects?.length){view='annual';render()}
-     else if(!courseList('sem').length&&courseList('att').length){view='att';render()}
+     applyImport(result.d);
      closeModal();notify('Изменено оценок — '+result.changed+'. Ctrl+Z отменяет всю загрузку.');
     },'Применить импорт');
   el('journalGroup').onchange=e=>choose(e.target.value);
@@ -109,12 +106,27 @@ function prepareJournal(base,parts){
    const fullName=compatible.find(t=>t.name.length>col.name.length)?.name||col.name;
    let selected='';
    if(col.type&&candidates.length===1)selected=candidates[0].id;
-   if(col.type&&!candidates.length){
+   if(col.type&&col.type!=='final'&&!candidates.length){
     const c=subject(fullName,col.type);
     plans.push(c);selected=c.id;
    }
    if(!count&&!['progress','unmarked'].includes(part.kind))selected='';
    columns.push({...col,part,sourceNames,count,selected,suggestions,fullName});
+  }
+ }
+ // Сначала распознаём ведомости и явные экзамены из всего пакета.
+ // Один итог связывается ровно с одним видом контроля.
+ for(const c of columns.filter(c=>c.type==='final'&&c.count)){
+  const matches=plans.filter(t=>['credit','exam','practice'].includes(t.type)&&sameDiscipline(t.name,c.name));
+  if(matches.length>1){
+   c.ambiguous=true;
+   continue;
+  }
+  if(matches.length===1)c.selected=matches[0].id;
+  else{
+   const kind=practiceKey(c.name)?'practice':'credit';
+   const t=subject(c.fullName,kind);
+   plans.push(t);c.selected=t.id;c.guess=true;
   }
  }
  for(const source of columns.filter(c=>c.part.kind==='book')){
@@ -138,12 +150,12 @@ function prepareJournal(base,parts){
     choices[id]='Создать · '+label;c.suggestions[id]=subject(c.fullName,kind);
    }
   }
-  return '<tr><td title="'+esc(c.part.file)+'">'+esc(c.source)+'<small>'+esc(c.sheet||c.part.file)+'</small></td><td>'+esc(c.name)+'</td><td>'+c.count+'</td><td><select aria-label="Столбец '+(i+1)+'" data-map="'+i+'">'+opt(choices,c.selected)+'</select></td></tr>';
+  return '<tr><td title="'+esc(c.part.file)+'">'+esc(c.source)+'<small>'+esc(c.sheet||c.part.file)+'</small></td><td>'+esc(c.name)+(c.ambiguous?'<small class="bad">Несколько вариантов · выберите вручную</small>':c.guess?'<small>Новый столбец · проверьте вид</small>':'')+'</td><td>'+c.count+'</td><td><select aria-label="Столбец '+(i+1)+'" data-map="'+i+'">'+opt(choices,c.selected)+'</select></td></tr>';
  }).join('');
  const rows=people.map(({s,active,old},i)=>'<tr><td>'+esc(s.name)+'</td><td>'+(old?'В проекте':active?'Добавить':'Вне списка')+'</td><td><select data-student="'+i+'" aria-label="'+esc(s.name)+'">'+
   opt({...(old?{}:{skip:'Исключить'}),main:'Общий',individual:'ИУП'},active?(s.individual?'individual':'main'):'skip')+'</select></td></tr>').join('');
  const html='<details '+(people.some(x=>!x.active)?'open':'')+'><summary>Состав группы и ИУП · вне списка '+people.filter(x=>!x.active).length+'</summary><div class="journalTable"><table>'+rows+'</table></div></details>'+
-  '<details open><summary>Сопоставление дисциплин</summary><p class="muted tiny">Проверьте сокращения и подгруппы. «Итог» не считается автоматически экзаменом или зачётом.</p><div class="journalTable"><table><thead><tr><th>Источник</th><th>Дисциплина</th><th>Оценок</th><th>Столбец в проекте</th></tr></thead><tbody>'+subjects+'</tbody></table></div></details>';
+  '<details open><summary>Сопоставление дисциплин</summary><p class="muted tiny">«Итог» направляется в зачёт, экзамен или практику по плану. Если вида контроля ещё нет, проверьте предложенный столбец. Явная оценка экзамена или отдельной ведомости имеет приоритет.</p><div class="journalTable"><table><thead><tr><th>Источник</th><th>Дисциплина</th><th>Оценок</th><th>Столбец в проекте</th></tr></thead><tbody>'+subjects+'</tbody></table></div></details>';
  function preview(){
   const d=structuredClone(base),notes=[...new Set(issues)],seen=new Map(),assign=new Map();
   let changed=0,blocked=false;
@@ -154,7 +166,9 @@ function prepareJournal(base,parts){
   });
   d.students.sort((s,t)=>originalOrder.get(s.id)-originalOrder.get(t.id));
   const targets=new Map(plans.map(c=>[c.id,c]));
-  columns.forEach((c,i)=>{
+  const orderedSources=columns.map((c,i)=>({c,i})).sort((a,b)=>Number(a.c.type==='final')-Number(b.c.type==='final'));
+  const explicit=new Set();
+  orderedSources.forEach(({c,i})=>{
    const key=$('[data-map="'+i+'"]').value;
    c.target=null;if(!key)return;
    let t=targets.get(key)||c.suggestions[key];
@@ -169,6 +183,11 @@ function prepareJournal(base,parts){
     if(v.startsWith('?')){notes.push(label+'неизвестное значение '+v.slice(1));continue}
     if(!applies(s,t)){notes.push(label+'вне учебного плана');continue}
     const k=s.id+':'+t.id;
+    if(c.type==='final'&&explicit.has(k)){
+     if(seen.get(k)!==v)notes.push(label+'в «Итог» '+v+', выбран явный результат '+seen.get(k)+'. Чтобы взять итог, пропустите другой источник.');
+     continue;
+    }
+    if(['exam','credit','practice'].includes(c.type))explicit.add(k);
     if(seen.has(k)&&seen.get(k)!==v){
      blocked=true;notes.push(label+'источники расходятся ('+seen.get(k)+' и '+v+'). Пропустите один из столбцов.');continue;
     }

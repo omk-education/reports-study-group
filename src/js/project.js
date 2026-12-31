@@ -56,8 +56,9 @@ function validate(d){
 let P,storageOK=true;
 try{let raw=localStorage.getItem(storageKey);if(raw)P=validate(JSON.parse(raw))}catch{storageOK=false}
 if(!P)P=example();
+let planScope='all',reportSection='movement';
 let page='grades',view='sem',query='',filter='all',period='base',doc='summary',historyBack=[],historyNext=[],dialogAction=null,gridCols=[],gridRows=[],selection=null,drag=false,dirty=false;
-const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Данные отчёта','doc'],teacher:['Цифровой отчёт','chart'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
+const menu={grades:['Сводная','grid'],students:['Студенты','people'],subjects:['Учебный план','book'],attendance:['Посещаемость','clock'],money:['Стипендии','bag'],activity:['Достижения','star'],report:['Отчёт руководителя','doc'],teacher:['Цифровой отчёт','chart'],docs:['Печать и экспорт','print'],settings:['Настройки','settings']};
 const titleMap={teacher:'Цифровой отчёт преподавателя',grades:'Сводная ведомость',students:'Студенты группы',subjects:'Учебный план',attendance:'Посещаемость и прилежание',money:'Стипендии',activity:'Достижения студентов',report:'Отчёт классного руководителя',settings:'Настройки проекта',docs:'Печать и экспорт'};
 function notify(t){el('toast').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>el('toast').textContent='',4500)}
 function modal(title,body,action,accept='Применить'){
@@ -79,5 +80,21 @@ function updateState(){
  for(const [a,arr] of [['undo',historyBack],['redo',historyNext]]){const b=$('[data-act="'+a+'"]');if(b)b.disabled=!arr.length}
 }
 function change(fn,refresh=true){remember();fn();save();if(refresh)render()}
-function replaceProject(d,dest='grades'){validate(d);change(()=>{P=d;page=dest;query='';filter='all';period='base';view='sem';doc='summary'})}
+function replaceProject(d,dest='grades'){validate(d);change(()=>{P=d;page=dest;query='';filter='all';period='base';view='sem';doc='summary';planScope='all';reportSection='movement'})}
+// Импорт данных сохраняет рабочий экран. Сброс навигации нужен при открытии проекта.
+function applyImport(d){
+ validate(d);
+ const box=el('scroll'),pos=[box?.scrollLeft||0,box?.scrollTop||0];
+ const same=!P.demo&&groupKey(P.meta.group)===groupKey(d.meta.group);
+ change(()=>{
+  P=d;
+  if(!same){query='';filter='all'}
+  if(view==='annual'&&!P.yearSubjects?.length)view='sem';
+  if(view==='sem'&&!courseList('sem').length){
+   if(courseList('att').length)view='att';
+   else if(P.yearSubjects?.length)view='annual';
+  }
+ });
+ if(same)el('scroll')?.scrollTo(...pos);
+}
 function back(next){let a=next?historyNext:historyBack,b=next?historyBack:historyNext;if(!a.length)return;b.push(JSON.stringify(P));P=JSON.parse(a.pop());save();render()}

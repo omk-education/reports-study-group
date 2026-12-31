@@ -1,0 +1,62 @@
+.pickMode{min-height:28px;padding:4px 8px;font-size:12px}
+.pickMode[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.grid .pickColumn{width:100%;padding:0 1px;display:block;border:0;border-radius:4px;white-space:normal;line-height:inherit;font:inherit;color:inherit;background:transparent}
+.grid .pickColumn:hover,.grid .pickColumn:focus-visible{color:var(--blue);background:#dceaff}
+.grid td.edit.chosen{background:#deebff;box-shadow:inset 0 0 0 1px #78a5ef}
+.grid td.chosen input{background:#deebff}
+.grid td.chosen input.miss{box-shadow:inset 0 -3px #dfa243}
+.grid td.edit.name{padding:0}
+.grid td.name input.left{padding-inline:11px;font-size:14px}
+.grid .planChoice{padding:4px 8px;min-height:30px;width:calc(100% - 16px);font-size:13px;border-color:#dae4ee;cursor:pointer}
+.grid .planChoice.iup{background:#f2effe;color:#6942af;border-color:#ded5fb;font-weight:600}
+.grid td .bad[data-act^=confirmDelete]{font-size:12px;min-height:29px;padding:3px 6px}
+.rosterEditor{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px}
+.rosterEditor .field:first-child{flex:1 1 270px}.rosterEditor .field{min-width:0}
+.reportLayout{display:grid;grid-template-columns:235px minmax(0,1fr);align-items:start;gap:18px}
+.reportNav{padding:8px;display:grid;gap:2px;position:sticky;top:78px}
+.reportNav button{padding:12px;text-align:left;justify-content:start;white-space:normal;font-size:14px;background:transparent;color:#41546f;gap:11px;border:0}
+.reportNav button:hover{background:#f4f8fc}
+.reportNav button:last-child{margin-top:7px;box-shadow:0 -6px 0 -5px var(--line)}
+.reportNav button[aria-current]{background:#e8f1ff;color:#174eae}
+.reportNav button svg{flex:none}
+.reportNav small{font-weight:400;font-size:12px;display:block;margin-top:3px;color:var(--muted)}
+.reportForm{padding:18px 24px 0;overflow-wrap:anywhere}
+.reportForm h3{margin:22px 0 9px;font-size:15px}
+.reportFields,.movementNumbers,.reportFigures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:15px 0 9px}
+.reportFields textarea{resize:vertical;min-height:112px;line-height:1.55;padding:10px 12px}
+.reportFields [data-meta=ideas]{min-height:160px}
+.reportFields.numbers,.movementNumbers{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.movementNumbers output{padding:8px 10px;background:#edf4ff;border-radius:8px;color:#2454a0;min-height:37px}
+.reportFigures{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:stretch}
+.reportFigures div{padding:10px 13px;background:#f3f7fd;border-radius:8px;display:flex;flex-direction:column;justify-content:space-between}
+.reportFigures strong{font-size:20px;margin-top:4px}
+.reportTools{display:flex;justify-content:end;margin-top:10px}
+.reportTools button,.studyLists summary{color:#2357b7;cursor:pointer}
+.reportEnd{margin-top:20px;border-top:1px solid var(--line);padding:14px 0}
+.studyLists{margin:21px 0 5px}
+.studyLists p{font-size:13px}.studyLists .resultHeading{font-weight:600;margin-top:12px}
+@media(max-width:1100px){
+ .reportLayout{grid-template-columns:210px minmax(0,1fr);gap:12px}
+ .reportForm{padding:14px 16px 0}
+ .reportFields.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+ .reportLayout{display:block}.reportNav{display:flex;position:relative;top:0;overflow:auto;gap:5px;margin-bottom:12px}
+ .reportNav button{flex:none;white-space:nowrap;gap:7px;padding:8px 10px;font-size:13px}
+ .reportNav button:last-child{margin:0;box-shadow:none}
+ .quick{flex-wrap:wrap}
+}
+@media(max-width:600px){
+ .reportFields,.movementNumbers,.reportFields.numbers{grid-template-columns:minmax(0,1fr);gap:11px}
+ .reportFigures{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reportEnd button{white-space:normal;text-align:left}
+ .rosterEditor .field{width:100%}.rosterEditor .actions button{padding:6px 9px}
+ .scroll:has(.planChoice) .grid td:nth-child(2),.scroll:has(.planChoice) .grid th:nth-child(2){position:static}
+ .grid td.name input.left{font-size:13px}
+}
+.planRoster{padding:12px 16px;background:#f8faff;border-bottom:1px solid var(--line);font-size:13px}
+.planRoster summary{color:#2357b7;cursor:pointer;font-weight:600}
+.members{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:4px;max-height:220px;overflow:auto;margin-block:10px}
+.members label{cursor:pointer;border-radius:6px;padding:8px;overflow-wrap:anywhere}
+.members label:has(:checked){background:#eeebff;color:#59319b}
+.members label:hover{background:#e2edff}

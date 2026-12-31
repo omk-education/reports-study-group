@@ -104,7 +104,7 @@ async function loadTable(f,mode){
   }catch(e){error=e.message}
   let preview=rows.slice(0,9).map(r=>'<tr>'+Array.from(r.slice(0,14),v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('');
   modal('Импорт данных','<label class="field">Лист<select id="sheet">'+opt(sheets.map(s=>s.name),index)+'</select></label>'+(rows.omitted?.length?'<div class="notice warn">Скрытые предметы без оценок 2–5 и зачётов<br>'+rows.omitted.map(esc).join('<br>')+'<br><label><input id="hiddenSubjects" type="checkbox" '+(includeHidden?'checked':'')+'>Добавить эти предметы в учебный план</label></div>':'')+'<p class="'+(error?'bad':'ok')+'">'+esc(error||message)+'</p><div class="preview"><table>'+preview+'</table></div>'+(mode==='summary'&&!error?'<hr><label class="field">Группа<input id="importGroup" value="'+esc(result.meta.group)+'"></label><p>Импорт заменит группу, цифровой отчёт сохранится. Предыдущее состояние можно вернуть через Ctrl+Z. Читаются сохранённые значения ячеек.</p>':subs?'<p>Новые столбцы дополнят текущий план. Повторы с тем же видом и планом будут пропущены.</p>':''),error?null:()=>{
-   if(mode==='summary'){result.meta.group=el('importGroup').value.trim();if(P.digital)result.digital=structuredClone(P.digital);replaceProject(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
+   if(mode==='summary'){result.meta.group=el('importGroup').value.trim();if(P.digital)result.digital=structuredClone(P.digital);applyImport(result);notify('Ведомость загружена. Проверьте реквизиты в настройках.')}
    else if(subs)addRows(result.subjects.map(c=>[c.name,c.type,c.plan]),true,'sem');
    else if(mode==='students')addRows(rows,false,false);
    else applyBlock(rows);

@@ -53,6 +53,8 @@ def test(app, work):
         app.mouse.up()
 
     original = js('P')
+    from editor_check import check_editors
+    check_editors(app, click, paste, download)
     drag('.grid th .grip', '[data-col="2"]', True)
     assert js('P.subjects[2]') == original['subjects'][0]
     assert js('P.students') == original['students']
@@ -117,8 +119,8 @@ def test(app, work):
     click('accept')
     click('nav:students')
     click('pasteNames')
-    app.fill('#bulk', 'ФИО\tПлан\nА А А\tОбщий\nБ Б Б\tОбщий\nВ В В\tИУП')
-    click('accept')
+    app.fill('#nameList', 'ФИО\tПлан\nА А А\tОбщий\nБ Б Б\tОбщий\nВ В В\tИУП')
+    click('addRoster')
     assert js('counted().length') == 2
     click('nav:subjects')
     click('pasteSubjects')
@@ -256,9 +258,11 @@ def test(app, work):
     w.column_dimensions['C'].hidden = True  # заполненный столбец должен сохраниться
     wb.save(work/'synthetic.xlsx')
     click('nav:grades')
+    click('view:att')
     click('import')
     upload('load:summary', work/'synthetic.xlsx')
     click('accept')
+    assert js('[page,view]') == ['grades', 'att']
     assert js('P.students.length===2 && counted().length===1 && stats().pu==="100%"')
     assert js('sum(hours(P.students[0]))') == 10
     assert js('P.students[1].individual')

@@ -2,9 +2,18 @@ function grip(kind,record){
  const title='Перетащить · '+record.name;
  return '<button class="grip" type="button" data-grip="'+kind+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" aria-description="Перетащите или нажмите пробел и выберите позицию с клавиатуры"><svg viewBox="0 0 16 20" fill="currentColor" aria-hidden="true">'+[4,10,16].map(y=>'<circle cx="5" cy="'+y+'" r="1.5"/><circle cx="11" cy="'+y+'" r="1.5"/>').join('')+'</svg></button>';
 }
+function planRoster(){
+ if(planScope!=='individual')return '';
+ const people=P.students.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+ return '<details class="planRoster"><summary>Студенты на ИУП · '+people.filter(s=>s.individual).length+'</summary>'+
+  '<p class="muted">Отметьте студентов на ИУП. Изменения сразу отразятся в списке группы и ведомостях. Общие для двух планов дисциплины видны на обеих вкладках.</p>'+
+  '<div class="members">'+people.map(s=>'<label><input type="checkbox" data-iup="'+s.id+'" '+(s.individual?'checked':'')+'>'+esc(s.name)+'</label>').join('')+'</div>'+
+  btn('nav:students','К списку группы','people','flat')+'</details>';
+}
 function showSubjects(){
- const rows=courseList();
- el('content').innerHTML='<div class="box plan"><div class="between tools"><div class="actions"><strong>Столбцы ведомости · '+rows.length+'</strong>'+btn('undo','','undo','flat','Отменить · Ctrl+Z')+btn('redo','','redo','flat','Повторить · Ctrl+Y')+'</div>'+btn('subTemplate','Шаблон XLSX','down','light')+'</div>'+
+ const all=courseList(),visible=mode=>all.filter(t=>mode==='all'||applies({individual:mode==='individual'},t)),rows=visible(planScope);
+ const tabs=Object.entries({all:'Все дисциплины',main:'Общий план',individual:'ИУП'}).map(([k,label])=>btn('planScope:'+k,label+' · '+visible(k).length,'',planScope===k?'active':'')).join('');
+ el('content').innerHTML='<div class="box plan"><div class="tabs">'+tabs+'</div>'+planRoster()+'<div class="between tools"><div class="actions"><strong>Студентов · '+P.students.filter(s=>planScope==='all'||s.individual===(planScope==='individual')).length+'</strong>'+btn('undo','','undo','flat','Отменить · Ctrl+Z')+btn('redo','','redo','flat','Повторить · Ctrl+Y')+'</div>'+btn('subTemplate','Шаблон XLSX','down','light')+'</div>'+
  '<div class="planLabels"> <span>№</span><span>Предмет или курсовая работа</span><span>Вид контроля</span><span>Учебный план</span><span></span></div>'+
  Object.entries(types).map(([key,title])=>{
   const list=rows.filter(c=>c.type===key);
@@ -15,7 +24,7 @@ function showSubjects(){
 let sorting=null;
 function peers(kind){
  if(kind==='lessons')return P.digital.rows.map((row,i)=>({id:'lesson-'+i,name:row.title,row}));
- return kind==='students'?ordered():courseList();
+ return kind==='students'?ordered():courseList().filter(t=>kind!=='subjects'||planScope==='all'||applies({individual:planScope==='individual'},t));
 }
 function sameBlock(kind,a,b){return kind==='students'?a.individual===b.individual:a.type===b.type}
 function relocate(kind,source,target,after){

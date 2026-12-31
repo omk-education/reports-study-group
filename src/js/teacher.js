@@ -101,11 +101,17 @@ function teacherFromWorkbook(sheets){
  if(!d.rows.length||!d.year||!validTeacherReport(d))throw Error('Проверьте период и строки дисциплин в файле.');
  return d;
 }
+function importTeacher(d){
+ const box=$('.lessonTable'),pos=[box?.scrollLeft||0,box?.scrollTop||0];
+ storeTeacher(d,page==='teacher');
+ $('.lessonTable')?.scrollTo(...pos);
+ notify('Цифровой отчёт обновлён · строк '+d.rows.length);
+}
 async function loadTeacherFile(f){
  if(f.size>20e6)throw Error('Выберите файл меньше 20 МБ.');
  const d=teacherFromWorkbook(await readWorkbook(await f.arrayBuffer()));
  ask('Открыть цифровой отчёт?',d.name+' · '+d.year+' · строк '+d.rows.length+'. Часов по плану — '+sum(d.rows.map(r=>r.plan))+'. Будет заменён только цифровой отчёт. Проценты пересчитаются из чисел.',
-  ()=>{storeTeacher(d,false);navigate('teacher')},'Открыть отчёт');
+  ()=>{importTeacher(d)},'Открыть отчёт');
 }
 function subjectTotals(text){
  const {rows,clean}=journalHTML(text);
@@ -212,7 +218,7 @@ function reviewTeacherRows(d,choices,manual=false){
    if(old)copy.rows[key]=updated;else copy.rows.push(updated);
   }
   if(!keys.size)throw Error('Выберите хотя бы одну строку.');
-  storeTeacher(copy,false);closeModal();navigate('teacher');
+  closeModal();importTeacher(copy);
  },'Применить');
  function compare(i){
   const {key,old,size,marks}=values(i);
